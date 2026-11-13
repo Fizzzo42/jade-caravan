@@ -111,6 +111,11 @@ func quit_to_title() -> void:
 	sim = WorldSim.new(); actors.views = {}; actors.drop_views = {}; actors.npc_views = {}; actors.folk = []; actors.setup(world, sim)
 	_title()
 
+func _notification(what: int) -> void:
+	# save when the tab loses focus / the window closes, so a browser reload loses nothing
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		if playing: save_game()
+
 func save_game() -> void:
 	if sim and sim.players.has(pid): SaveGame.write(sim.players[pid], bot.s, opts)
 

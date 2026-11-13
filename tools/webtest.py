@@ -42,7 +42,7 @@ async def main():
         await pg.screenshot(path=f"{OUT}/{PFX}_hunt.png")
         await pg.evaluate("window.__jcCmd('open bot')"); await pg.wait_for_timeout(2500)
         await pg.screenshot(path=f"{OUT}/{PFX}_bot.png")
-        await pg.evaluate("window.__jcCmd('save')"); await pg.wait_for_timeout(1500)
+        await pg.evaluate("window.__jcCmd('save')"); await pg.wait_for_timeout(5000)
         await pg.reload(wait_until="load"); s = await wait(pg, lambda s: s.get("ready"), 240)
         await pg.evaluate("window.__jcCmd('continue')"); s = await wait(pg, lambda s: s.get("playing"), 60)
         ok("save persists across reload", s and s.get("playing") and s.get("kills", 0) >= 2, json.dumps(s)[:160])
