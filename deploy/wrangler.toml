@@ -1,0 +1,10 @@
+# Local dev only (npx wrangler@4 dev). Production deploys go through deploy/make_script.py + the Cloudflare API.
+name = "jade-caravan"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"

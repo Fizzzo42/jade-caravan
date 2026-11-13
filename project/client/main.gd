@@ -98,7 +98,7 @@ func _start(p: Dictionary, bot_settings: Dictionary) -> void:
 	if hud: hud.queue_free()
 	hud = Control.new(); hud.set_script(load("res://client/hud.gd")); ui_layer.add_child(hud); hud.setup(self, sim, bot)
 	playing = true
-	var pp := sim.pos_of(pid); cam_yaw = 0.0
+	cam_yaw = 0.0; cam_pitch = 0.7; cam_dist = 14.0
 	hud.msg("Welcome to %s, %s. Merchants line the avenue; the plain lies beyond the south gate." % [Defs.TOWN, p["name"]], "gold")
 	hud.msg("Click to move and to attack. Press H for help, B for the Caravan Autopilot.", "dim")
 	audio.start_music()
@@ -234,12 +234,18 @@ func _tab_target() -> void:
 	if best != -1: send({"c": "attack", "id": best})
 
 # ------------------------------------------------------------------ loop
-func _physics_process(dt: float) -> void:
-	if playing:
-		bot.tick(sim, pid, dt)
-	sim.tick(dt)
+var _sim_acc := 0.0
+const STEP := 1.0 / 30.0
+func _step_sim(dt: float) -> void:
+	## Fixed-step simulation, decoupled from rendering: stays real-time even at low frame rates.
+	_sim_acc = minf(_sim_acc + dt, 1.0)
+	while _sim_acc >= STEP:
+		_sim_acc -= STEP
+		if playing: bot.tick(sim, pid, STEP)
+		sim.tick(STEP)
 
 func _process(dt: float) -> void:
+	_step_sim(dt)
 	if playing:
 		_wasd(dt)
 		if _npc_pending != "" and sim.rt[pid]["path"].is_empty():
