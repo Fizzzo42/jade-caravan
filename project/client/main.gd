@@ -92,7 +92,7 @@ func _start(p: Dictionary, bot_settings: Dictionary) -> void:
 	sim = WorldSim.new()
 	sim.add_player(pid, p)
 	for c in actors.get_children(): c.queue_free()
-	actors.views = {}; actors.drop_views = {}; actors.npc_views = {}
+	actors.views = {}; actors.drop_views = {}; actors.npc_views = {}; actors.folk = []
 	actors.setup(world, sim)
 	bot = HuntBot.new(); bot.load_settings(bot_settings)
 	if hud: hud.queue_free()
@@ -108,7 +108,7 @@ func quit_to_title() -> void:
 	save_game(); bot.stop(); playing = false
 	if hud: hud.queue_free(); hud = null
 	for c in actors.get_children(): c.queue_free()
-	sim = WorldSim.new(); actors.views = {}; actors.drop_views = {}; actors.npc_views = {}; actors.setup(world, sim)
+	sim = WorldSim.new(); actors.views = {}; actors.drop_views = {}; actors.npc_views = {}; actors.folk = []; actors.setup(world, sim)
 	_title()
 
 func save_game() -> void:
@@ -122,6 +122,8 @@ func send(c: Dictionary) -> String:
 	var why := sim.cmd(pid, c)
 	if why != "" and c["c"] not in ["move"]:
 		hud.msg(why, "bad"); audio.play("error")
+	if why == "" and c["c"] == "learn" and int(sim.players[pid]["skills"].get(c["id"], 0)) == 1:
+		add_to_bar({"t": "skill", "id": c["id"]})   # newly learned skills go straight onto the hotbar
 	if hud: hud.mark()
 	return why
 

@@ -25,6 +25,33 @@ func setup(w: Node3D, s: WorldSim) -> void:
 		var tag := _label({"shop": "[Merchant]", "storage": "[Storage]", "teleport": "[Waystone]", "talk": "[Talk]"}[d["role"]], Color(0.75, 0.9, 1.0), 2.2, 34); n.add_child(tag)
 		_pick_body(n, 8, 0.6, 2.0, k)
 		npc_views[k] = n
+	spawn_folk()
+
+# --- townsfolk: purely visual walkers that make Lanmen feel alive (not part of the simulation)
+var folk: Array = []
+const FOLK_POINTS := [Vector2(0, 24), Vector2(0, 12), Vector2(-3, 4), Vector2(3, 4), Vector2(0, -6), Vector2(-14, -8), Vector2(14, -8), Vector2(-14, 12), Vector2(14, 12), Vector2(-6, 18), Vector2(6, 18)]
+func spawn_folk() -> void:
+	var models := ["npc_tailor", "npc_herbal", "npc_keeper", "npc_smith", "npc_sage"]
+	for i in range(9):
+		var n := Node3D.new(); add_child(n)
+		var m: Node3D = world.model(models[i % models.size()]); n.add_child(m); m.scale = Vector3.ONE * randf_range(0.85, 1.0)
+		var p: Vector2 = FOLK_POINTS[randi() % FOLK_POINTS.size()]
+		n.position = Vector3(p.x, 0, p.y)
+		folk.append({"n": n, "m": m, "to": p, "wait": randf_range(0, 6), "t": randf() * 10})
+
+func _folk_tick(dt: float) -> void:
+	for f in folk:
+		var n: Node3D = f["n"]
+		if f["wait"] > 0:
+			f["wait"] -= dt; f["m"].position.y = 0; continue
+		var cur := Vector2(n.position.x, n.position.z)
+		var d: Vector2 = f["to"] - cur
+		if d.length() < 0.3:
+			f["to"] = FOLK_POINTS[randi() % FOLK_POINTS.size()] + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5)); f["wait"] = randf_range(2, 9); continue
+		var step := d.normalized() * minf(d.length(), 1.6 * dt)
+		n.position += Vector3(step.x, 0, step.y)
+		n.rotation.y = lerp_angle(n.rotation.y, atan2(d.x, d.y) + PI, dt * 6)
+		f["t"] += dt * 8; f["m"].position.y = abs(sin(f["t"])) * 0.05
 
 func _ring(r: float, c: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = r * 0.82; t.outer_radius = r; t.rings = 32; t.ring_segments = 4
@@ -82,6 +109,7 @@ func level_color(ml: int, pl: int) -> Color:
 	return Color(0.6, 0.85, 0.6)
 
 func sync(dt: float, pid: int) -> void:
+	_folk_tick(dt)
 	# players
 	for id in sim.players:
 		if not views.has(id): views[id] = _make_player(id)
