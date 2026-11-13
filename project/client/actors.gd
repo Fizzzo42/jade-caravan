@@ -106,7 +106,7 @@ func _make_mob(m: Dictionary) -> Dictionary:
 	return {"node": n, "model": model, "label": lb, "bar_bg": bars[0], "bar": bars[1], "kind": "mob", "t": randf() * 10.0, "atk": 0.0, "hgt": hgt, "dead_t": 0.0, "parts": parts, "amp": 0.0}
 
 ## Procedural rig: models export joints as separate meshes (legs/head/tail/wings) pivoted at the joint.
-const LEG_PHASE := {"leg_fl": 0.0, "leg_br": 0.0, "leg_fr": PI, "leg_bl": PI}
+const LEG_PHASE := {"leg_fl": 0.0, "leg_br": 0.0, "leg_fr": PI, "leg_bl": PI, "leg_ml": PI, "leg_mr": 0.0}
 func _animate(v: Dictionary, m: Dictionary, dt: float) -> void:
 	var P: Dictionary = v["parts"]
 	if P.is_empty(): return

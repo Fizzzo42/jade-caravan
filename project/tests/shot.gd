@@ -66,13 +66,14 @@ func _process(_dt: float) -> void:
 				var t := int(r["target"])
 				print("f=%d kills=%d hp=%d pos=%s tgt=%d path=%d atkcd=%.2f lock=%.2f pick=%d q=%s st=%s %s" % [f, p["kills"], p["hp"], str(main.sim.pos_of(1)), t, r["path"].size(), r["atk_cd"], r["lock"], r["pick"], r["queued"], main.bot.status, str(main.sim.mobs[t]["pos"]) + " hp" + str(main.sim.mobs[t]["hp"]) if main.sim.mobs.has(t) else ""])
 			if f == 420: get_tree().quit()
-		"mobs", "mobs2", "mobswalk":
+		"mobs", "mobs2", "mobswalk", "closeup":
 			if f == 5:
 				main._start(WorldSim.new_player("Wenshu", "blade"), {}); main.sim.set_pos(1, Vector2(0, 66))
 				main.cam_yaw = 0.0; main.cam_pitch = 0.22; main.cam_dist = 8.0
+				if scen == "closeup": main.sim.set_pos(1, Vector2(0.3, 61.5)); main.cam_dist = 3.6; main.cam_pitch = 0.3
 			if main.views_hidden_player(): pass
 			if f >= 6 and (scen != "mobswalk" or f == 6):
-				var kinds := ["hopper", "fox", "vulture", "boar", "skink", "greywhisker", "tuskara"] if scen == "mobs" else ["scorpion", "ram", "hopper", "boar"]
+				var kinds := ["hopper", "fox", "vulture", "boar", "skink", "greywhisker", "tuskara"] if scen in ["mobs", "mobswalk"] else (["hopper", "boar"] if scen == "closeup" else ["scorpion", "ram", "hopper", "boar"])
 				var used := {}
 				for id in main.sim.mobs:
 					var m: Dictionary = main.sim.mobs[id]
@@ -80,7 +81,7 @@ func _process(_dt: float) -> void:
 					var i := kinds.find(k)
 					if i < 0 or used.has(k) or not m["alive"]: m["pos"] = Vector2(200, 200 + id); m["home"] = m["pos"]; continue
 					used[k] = true
-					var xs := [-8.0, -5.5, -3.0, -0.2, 3.0, 6.0, 10.5] if scen == "mobs" else [-6.0, -1.5, 2.5, 6.0]
+					var xs := [-8.0, -5.5, -3.0, -0.2, 3.0, 6.0, 10.5] if scen in ["mobs", "mobswalk"] else ([-0.9, 1.4] if scen == "closeup" else [-6.0, -1.5, 2.5, 6.0])
 					m["pos"] = Vector2(xs[i] * 0.85, 59.0); m["home"] = m["pos"]; m["dest"] = m["pos"]; m["target"] = -1; m["facing"] = 0.6; m["atk_cd"] = 99.0
 					if scen == "mobswalk": m["dest"] = m["pos"] + Vector2(-6, 9); m["wander"] = 99.0; m["home"] = m["dest"]
 			if scen == "mobswalk" and f == 30: snap("mobswalk_" + out.get_file())

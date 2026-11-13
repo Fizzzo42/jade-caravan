@@ -270,6 +270,77 @@ def skink():
     group("tail", (0, -0.65, 0.32), tail)
     R["mob_skink"] = export_parts("mob_skink")
 
+
+# ------------------------------------------------------------------ glassback scorpion
+def scorpion():
+    clear(); SH = mat("sc2_shell", (0.5, 0.3, 0.16), 0.35); DK = mat("sc2_dark", (0.22, 0.13, 0.08), 0.4)
+    GL = mat("sc2_glass", (1.0, 0.6, 0.2), 0.15, 0, (1.0, 0.5, 0.1), 1.8); EY = (1.0, 0.25, 0.05)
+    def body():
+        for k in range(5):   # overlapping carapace plates
+            sph(0.32 - abs(k - 1.5) * 0.03, (0, 0.35 - k * 0.2, 0.42 - k * 0.01), SH if k % 2 == 0 else DK, (1.25, 0.6, 0.45), 12, 7)
+            box((0.18, 0.06, 0.04), (0, 0.35 - k * 0.2, 0.57 - k * 0.01), GL, rot=(0, 0, 0))   # glowing glass ridge
+        sph(0.3, (0, 0.0, 0.32), DK, (1.1, 1.8, 0.4), 12, 6)
+    group("body", (0, 0, 0), body)
+    def head():
+        sph(0.22, (0, 0.62, 0.4), SH, (1.2, 0.9, 0.55), 12, 7)
+        for x in (-1, 1):
+            eye((x * 0.08, 0.78, 0.5), 0.035, EY, EY, (x * 0.4, 1, 0.3))
+            tube([(x * 0.2, 0.65, 0.38), (x * 0.45, 0.85, 0.34), (x * 0.5, 1.1, 0.32)], 0.07, 0.06, SH, 8)
+            sph(0.16, (x * 0.52, 1.25, 0.32), SH, (0.8, 1.3, 0.55), 10, 7)
+            spike((x * 0.47, 1.35, 0.33), (x * 0.38, 1.62, 0.33), 0.07, DK)
+            spike((x * 0.6, 1.33, 0.31), (x * 0.62, 1.6, 0.31), 0.06, DK)
+    group("head", (0, 0.5, 0.4), head)
+    def leg(x, y):
+        tube([(x * 0.25, y, 0.36), (x * 0.6, y + 0.05, 0.5), (x * 0.82, y + 0.08, 0.02)], 0.045, 0.02, DK, 6)
+    for nm, x, y in [("leg_fl", -1, 0.3), ("leg_fr", 1, 0.3), ("leg_ml", -1, 0.05), ("leg_mr", 1, 0.05), ("leg_bl", -1, -0.2), ("leg_br", 1, -0.2)]:
+        group(nm, (x * 0.25, y, 0.36), lambda x=x, y=y: leg(x, y))
+    def tail():
+        pts = arc((0, -0.45, 0.42), (0, -1, 0.6), 6, (0, 0.18, 0.2), 1.6)
+        tube(pts, 0.14, 0.09, DK, 10)
+        for i, p in enumerate(pts[1:]):
+            sph(0.15 - i * 0.01, p, SH, (1.1, 1, 0.9), 10, 6)
+        tip = Vector(pts[-1]); sph(0.16, tuple(tip + Vector((0, 0.1, 0.05))), GL, (0.85, 1.2, 0.85), 10, 7)
+        spike(tuple(tip + Vector((0, 0.18, 0.05))), tuple(tip + Vector((0, 0.42, -0.2))), 0.05, DK)
+    group("tail", (0, -0.45, 0.42), tail)
+    R["mob_scorpion"] = export_parts("mob_scorpion")
+
+# ------------------------------------------------------------------ ridgehorn ram
+def ram():
+    clear(); WO = mat("ram2_wool", (0.86, 0.8, 0.68), 1.0); W2 = mat("ram2_wool2", (0.74, 0.68, 0.56), 1.0)
+    FA = mat("ram2_face", (0.3, 0.23, 0.18), 0.8); HN = mat("ram2_horn", (0.55, 0.45, 0.32), 0.45); RG = mat("ram2_ridge", (0.35, 0.28, 0.2), 0.5)
+    def body():
+        sph(0.5, (0, 0, 0.98), WO, (0.92, 1.4, 0.82), 14, 9)
+        for i in range(26):   # lumpy layered fleece
+            a = i * 2.399; r = math.sqrt((i + 0.5) / 26)
+            sph(0.19, (math.cos(a) * 0.38 * r * 1.1, math.sin(a) * 0.62 * r, 1.12 + (1 - r) * 0.22), WO if i % 3 else W2, (1, 1, 0.8), 8, 6)
+        for x in (-1, 1):
+            for k in range(4): sph(0.17, (x * 0.42, 0.45 - k * 0.3, 0.92), W2 if k % 2 else WO, (0.7, 1, 1), 8, 6)
+        for k in range(5): spike((0, 0.5 - k * 0.25, 1.36), (0, 0.38 - k * 0.25, 1.55), 0.08, RG)   # horny ridge
+    group("body", (0, 0, 0), body)
+    def head():
+        sph(0.21, (0, 0.78, 1.18), FA, (0.85, 1.3, 0.95), 12, 8)
+        sph(0.13, (0, 0.98, 1.08), FA, (0.9, 1, 0.8), 10, 6)
+        sph(0.17, (0, 0.65, 1.38), WO, (1.2, 1, 0.6), 8, 6)   # forelock
+        for x in (-1, 1):
+            pts = []
+            for i in range(11):
+                th = i / 10 * 1.6 * math.pi; r = 0.24 - 0.05 * th / math.pi
+                pts.append((x * (0.2 + 0.035 * th), 0.66 - r * math.sin(th) - 0.04, 1.26 + r * math.cos(th)))
+            tube(pts, 0.1, 0.03, HN, 10)
+            for i in range(1, 10, 2): cyl(0.1 - i * 0.006, 0.03, pts[i], RG, 10, rot=(0, 90, 0))
+            eye((x * 0.13, 0.9, 1.24), 0.035, (0.85, 0.65, 0.15), None, (x, 0.6, 0.1))
+            seg((x * 0.16, 0.76, 1.22), (x * 0.33, 0.7, 1.14), 0.05, 0.0, FA, 5, smooth=False)
+    group("head", (0, 0.6, 1.15), head)
+    def leg(x, y):
+        tube([(x, y, 0.8), (x, y - 0.02, 0.4), (x, y + 0.02, 0.1)], 0.085, 0.06, FA, 8)
+        sph(0.13, (x, y, 0.8), WO, (1, 1, 1.2), 8, 6)
+        cyl(0.075, 0.1, (x, y + 0.02, 0.05), HOOF, 8, 0.065)
+    for nm, x, y in [("leg_fl", -0.24, 0.42), ("leg_fr", 0.24, 0.42), ("leg_bl", -0.24, -0.42), ("leg_br", 0.24, -0.42)]:
+        group(nm, (x, y, 0.85), lambda x=x, y=y: leg(x, y))
+    def tail(): sph(0.13, (0, -0.72, 1.0), WO, (1, 1, 1.2), 8, 6)
+    group("tail", (0, -0.68, 1.05), tail)
+    R["mob_ram"] = export_parts("mob_ram")
+
 def j_tusker():   # L1 "Dune Tusker": stocky, big-headed sandy piglet-beast with stubby tusks and a brow nub
     tusked("mob_hopper", 0.62, (0.86, 0.62, 0.36), (0.97, 0.88, 0.7), (0.45, 0.27, 0.14), (0.62, 0.4, 0.2), (0.98, 0.95, 0.85),
            (0.85, 0.55, 0.5), head_k=1.25, leg_k=0.75, stripes=(0.55, 0.34, 0.18), horn=(0.95, 0.9, 0.8))
@@ -284,6 +355,6 @@ def j_fox():      # L3 "Reedtail Fox"
     foxlike("mob_fox", 1.0, (0.88, 0.45, 0.16), (0.97, 0.94, 0.86), (0.22, 0.13, 0.09), 1, (0.97, 0.94, 0.86) and None)
 def j_ghost():    # L6 elite "Greywhisker": silver mist fox with three glowing tails
     foxlike("mob_fox_unique", 1.25, (0.78, 0.8, 0.86), (0.95, 0.96, 1.0), (0.3, 0.32, 0.42), 3, (0.35, 0.75, 1.0), (0.4, 0.8, 1.0), (0.55, 0.8, 1.0))
-ALLJ = {"tusker": j_tusker, "boar": j_boar, "boss": j_boss, "fox": j_fox, "ghost": j_ghost, "kite": kite, "skink": skink}
+ALLJ = {"tusker": j_tusker, "boar": j_boar, "boss": j_boss, "fox": j_fox, "ghost": j_ghost, "kite": kite, "skink": skink, "scorpion": scorpion, "ram": ram}
 for k in globals().get("ONLY", list(ALLJ.keys())): ALLJ[k]()
 result = R
