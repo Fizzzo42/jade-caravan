@@ -11,6 +11,7 @@ func _init() -> void:
 		for t in [w, w, "ember"]: print("mastery ", sim.cmd(1, {"c": "mastery", "tree": t}))
 		var first: String = {"blade": "riverstone_cut", "glaive": "crescent_sweep", "bow": "swift_shot"}[cls]
 		print("learn ", sim.cmd(1, {"c": "learn", "id": first}))
+		sim.set_pos(1, Defs.NPCS["guard"]["pos"] + Vector2(1, 1)); print("accept ", sim.cmd(1, {"c": "quest_accept", "id": "q_hoppers"})); sim.set_pos(1, Vector2(0, 8))
 		var bot := HuntBot.new()
 		bot.s["rotation"] = [{"id": first, "on": true}]
 		bot.start(sim, 1)
@@ -25,6 +26,7 @@ func _init() -> void:
 			sim.events.clear()
 			t += dt
 			if t - lastlog > 150: lastlog = t; print("  t=%d %s lvl=%d hp=%d gold=%d pos=%s free=%d hp_s=%d" % [t, bot.status, p["level"], p["hp"], p["gold"], str(sim.pos_of(1)), sim.free_slots(1), sim.count_item(1, "hp_s")])
+		sim.set_pos(1, Defs.NPCS["guard"]["pos"] + Vector2(1, 1)); print("quest ", p["quests"], " turnin ", sim.cmd(1, {"c": "quest_turnin", "id": "q_hoppers"}), " done ", p["quests_done"])
 		print(cls, " RESULT level=", p["level"], " kills=", p["kills"], " deaths=", p["deaths"], " gold=", p["gold"], " trips=", bot.session["trips"], " sp=", p["sp"])
 		var js := JSON.stringify(p)
 		var back = JSON.parse_string(js)

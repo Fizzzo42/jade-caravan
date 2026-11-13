@@ -19,6 +19,7 @@ var chant_bar: ProgressBar
 var _dirty := true
 var _acc := 0.0
 var toast: Label
+var quest_lbl: RichTextLabel
 var hot_box: Control; var log_panel: Control; var bot_panel: Control
 
 func setup(m: Node, s: WorldSim, b: HuntBot) -> void:
@@ -42,6 +43,8 @@ func _player_frame() -> void:
 	mp_bar = UiKit.bar(Color(0.15, 0.35, 0.8), 260, 18); v.add_child(mp_bar)
 	mp_lbl = UiKit.label("", 14); mp_bar.add_child(mp_lbl); mp_lbl.position = Vector2(70, -2); mp_lbl.custom_minimum_size = Vector2(120, 0); mp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	buff_row = UiKit.hbox(3); v.add_child(buff_row); buff_row.custom_minimum_size = Vector2(0, 26)
+	quest_lbl = RichTextLabel.new(); quest_lbl.bbcode_enabled = true; quest_lbl.fit_content = true; quest_lbl.custom_minimum_size = Vector2(300, 0)
+	quest_lbl.position = Vector2(14, 150); quest_lbl.mouse_filter = MOUSE_FILTER_IGNORE; quest_lbl.add_theme_font_size_override("normal_font_size", 14); add_child(quest_lbl)
 
 func _target_frame() -> void:
 	tgt_panel = PanelContainer.new(); tgt_panel.position = Vector2(-170, 10); add_child(tgt_panel)
@@ -157,6 +160,11 @@ func _process(dt: float) -> void:
 	_acc += dt
 	if _acc > 0.5 or _dirty:
 		_acc = 0.0; _buffs(r)
+		var qt := ""
+		for q in p["quests"]:
+			var qd: Dictionary = Defs.QUESTS[q]; var n := int(p["quests"][q])
+			qt += ("[color=#ffd36a]%s[/color]  %d/%d %s\n" % [qd["name"], n, qd["n"], "- report back!" if n >= int(qd["n"]) else ""])
+		quest_lbl.text = qt
 		for w in windows:
 			if windows[w] != null and windows[w].visible and (w in ["char", "bot"] or _dirty): _refresh(w)
 		_dirty = false
@@ -332,7 +340,12 @@ func _w_storage(b: VBoxContainer, p: Dictionary) -> void:
 	b.add_child(UiKit.label("Click to withdraw. Right-click bag items to store them.", 14, Color(0.8, 0.75, 0.65)))
 
 func _w_talk(b: VBoxContainer, npc: String) -> void:
-	var l := UiKit.label(Defs.TALK.get(npc, "..."), 16); l.autowrap_mode = TextServer.AUTOWRAP_WORD; l.custom_minimum_size = Vector2(420, 0); b.add_child(l)
+	var greet := {"tailor": "Lacquer, scale and silk - every traveller needs a second skin.", "herbal": "Roots, dews and tonics. Breathe slowly; the plain is patient.", "keeper": "Whatever you leave with me stays dry and counted."}
+	var l := UiKit.label(Defs.TALK.get(npc, greet.get(npc, "...")), 16); l.autowrap_mode = TextServer.AUTOWRAP_WORD; l.custom_minimum_size = Vector2(420, 0); b.add_child(l)
+	var role: String = Defs.NPCS[npc]["role"]
+	if role == "shop" and npc != "smith": b.add_child(UiKit.button("Trade", func(): close("talk"); open("shop", npc), 16))
+	if role == "storage": b.add_child(UiKit.button("Open the warehouse", func(): close("talk"); open("storage", "keeper"), 16))
+	_quests_for(b, npc)
 	if npc == "smith":
 		b.add_child(UiKit.button("Trade", func(): close("talk"); open("shop", "smith"), 16))
 		var p: Dictionary = sim.players[pid]
@@ -350,6 +363,27 @@ func _w_talk(b: VBoxContainer, npc: String) -> void:
 		if not any: b.add_child(UiKit.label("(Unequip gear to enhance it. You have %d shards.)" % sim.count_item(pid, "jade_shard"), 14, Color(0.8, 0.75, 0.65)))
 		else: b.add_child(UiKit.label("Shards in bag: %d.  Failing above +3 lowers the item by one step - never destroys it." % sim.count_item(pid, "jade_shard"), 13, Color(0.8, 0.75, 0.65)))
 	if npc == "sage": b.add_child(UiKit.button("Travel to the edge of the reeds (20 gold)", func(): main.send({"c": "teleport"}); close("talk"), 16))
+
+func _quests_for(b: VBoxContainer, npc: String) -> void:
+	var p: Dictionary = sim.players[pid]
+	var first := true
+	for qid in Defs.QUESTS:
+		var q: Dictionary = Defs.QUESTS[qid]
+		if q["giver"] != npc or qid in p["quests_done"]: continue
+		if first: b.add_child(UiKit.label("Hunting contracts", 17, UiKit.GOLD, true)); first = false
+		var box := UiKit.vbox(2); b.add_child(box)
+		var have: bool = p["quests"].has(qid)
+		var n := int(p["quests"].get(qid, 0))
+		box.add_child(UiKit.label("%s  (Lv %d)  -  %s x%d" % [q["name"], q["lvl"], Defs.MOBS[q["kill"]]["name"], q["n"]], 15, Color.WHITE, true))
+		var tl := UiKit.label(q["text"] + "  Reward: %d XP, %d gold, %s x%d." % [q["xp"], q["gold"], Defs.ITEMS[q["item"]]["name"], q["item_n"]], 13, Color(0.85, 0.8, 0.7))
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD; tl.custom_minimum_size = Vector2(440, 0); box.add_child(tl)
+		if not have:
+			var a := UiKit.button("Accept", func(): main.send({"c": "quest_accept", "id": qid}); _refresh("talk"), 14)
+			a.disabled = int(p["level"]) < int(q["lvl"]); box.add_child(a)
+		elif n >= int(q["n"]):
+			box.add_child(UiKit.button("Claim reward", func(): main.send({"c": "quest_turnin", "id": qid}); _refresh("talk"), 14))
+		else:
+			box.add_child(UiKit.label("Progress: %d / %d" % [n, q["n"]], 14, Color(0.6, 0.9, 1.0)))
 
 func _w_menu(b: VBoxContainer) -> void:
 	b.custom_minimum_size = Vector2(300, 0)

@@ -183,6 +183,17 @@ const NPCS := {
 	"sage": {"name": "Waystone Sage Ilu", "model": "npc_sage", "pos": Vector2(0, -8), "role": "teleport"},
 	"guard": {"name": "Gate Captain Hu", "model": "npc_guard", "pos": Vector2(-5.5, 25), "role": "talk"},
 }
+# Hunting contracts (original). giver = NPC id; kill = creature kind; reward gold/xp/item.
+const QUESTS := {
+	"q_hoppers": {"name": "Hoppers in the Grain", "giver": "guard", "kill": "hopper", "n": 10, "lvl": 1, "xp": 220, "gold": 80, "item": "hp_s", "item_n": 15, "text": "Sand hoppers are digging under the caravan sheds. Thin them out - ten should do."},
+	"q_kites": {"name": "Eyes in the Sky", "giver": "guard", "kill": "vulture", "n": 8, "lvl": 3, "xp": 420, "gold": 140, "item": "mp_s", "item_n": 15, "text": "Dust kites dive at our lookouts. Bring down eight of them by the eastern rocks."},
+	"q_foxes": {"name": "Reed Thieves", "giver": "herbal", "kill": "fox", "n": 10, "lvl": 3, "xp": 520, "gold": 160, "item": "ring_1", "item_n": 1, "text": "Reedtail foxes keep raiding my herb baskets. Ten fewer foxes and I'll part with a ring I found."},
+	"q_boars": {"name": "Ashback Stampede", "giver": "smith", "kill": "boar", "n": 12, "lvl": 5, "xp": 1100, "gold": 300, "item": "jade_shard", "item_n": 4, "text": "Ashback boars trampled the charcoal pits. Twelve of them, and I'll pay you in forge jade."},
+	"q_whisker": {"name": "The Pale Fox", "giver": "herbal", "kill": "greywhisker", "n": 1, "lvl": 6, "xp": 1500, "gold": 500, "item": "neck_2", "item_n": 1, "text": "Hunters speak of a pale fox in the western mist. Its pelt would cure a hundred fevers. Find it."},
+	"q_skinks": {"name": "Sun-Baked Scales", "giver": "tailor", "kill": "skink", "n": 12, "lvl": 7, "xp": 2200, "gold": 450, "item": "jade_shard", "item_n": 5, "text": "Sunscale skin makes the finest lamellar. Twelve skinks from the southern dunes, please."},
+	"q_scorpions": {"name": "Glass in the Sand", "giver": "keeper", "kill": "scorpion", "n": 10, "lvl": 9, "xp": 3600, "gold": 700, "item": "ring_3", "item_n": 1, "text": "Glassback scorpions nest under the eastern dunes and sting our porters. Ten of them."},
+	"q_tuskara": {"name": "The Ember Sow", "giver": "guard", "kill": "tuskara", "n": 1, "lvl": 10, "xp": 6000, "gold": 1500, "item": "jade_shard", "item_n": 10, "text": "Tuskara has woken in the ember pit. Put her back to sleep - for good. Bring friends... or very many tonics."},
+}
 const ENHANCE_MAX := 9
 const TALK := {
 	"smith": "Steel remembers the hand that forges it. Bring me Forge Jade Shards and gold and I can enhance your gear - though the higher it climbs, the likelier the jade cracks.",

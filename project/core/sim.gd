@@ -28,7 +28,7 @@ static func new_player(pname: String, cls: String) -> Dictionary:
 	var p := {"name": pname, "cls": cls, "level": 1, "xp": 0, "sp": 3, "sp_xp": 0, "stat_points": 0,
 		"str": int(c["str"]), "int": int(c["int"]), "hp": 1, "mp": 1, "gold": 120, "pos": [0.0, 8.0],
 		"masteries": {}, "skills": {}, "bag": [], "storage": [], "equip": {}, "hotbar": [],
-		"kills": 0, "deaths": 0, "played": 0.0, "version": 1}
+		"kills": 0, "deaths": 0, "played": 0.0, "version": 1, "quests": {}, "quests_done": []}
 	for t in Rules.trees_for(cls): p["masteries"][t] = 0
 	p["bag"].resize(Defs.BAG_SIZE); p["storage"].resize(Defs.STORAGE_SIZE); p["hotbar"].resize(10)
 	for s in Defs.EQUIP_SLOTS: p["equip"][s] = null
@@ -65,6 +65,9 @@ func _normalise(p: Dictionary) -> void:
 	while p["bag"].size() < Defs.BAG_SIZE: p["bag"].append(null)
 	while p["storage"].size() < Defs.STORAGE_SIZE: p["storage"].append(null)
 	while p["hotbar"].size() < 10: p["hotbar"].append(null)
+	if not p.has("quests"): p["quests"] = {}
+	if not p.has("quests_done"): p["quests_done"] = []
+	for q in p["quests"]: p["quests"][q] = int(p["quests"][q])
 
 func _norm_item(it: Dictionary) -> void:
 	for k in ["uid", "rarity", "plus", "n"]: it[k] = int(it.get(k, 0 if k != "n" else 1))
@@ -257,6 +260,11 @@ func _mob_die(m: Dictionary, killer: int) -> void:
 	events.append({"e": "kill", "id": m["id"], "kind": m["kind"]})
 	var p: Dictionary = players[killer]
 	p["kills"] = int(p["kills"]) + 1
+	for q in p["quests"]:
+		var qd: Dictionary = Defs.QUESTS[q]
+		if qd["kill"] == m["kind"] and int(p["quests"][q]) < int(qd["n"]):
+			p["quests"][q] = int(p["quests"][q]) + 1
+			if int(p["quests"][q]) == int(qd["n"]): events.append({"e": "msg", "txt": "Contract complete: %s - report to %s." % [qd["name"], Defs.NPCS[qd["giver"]]["name"]], "c": "gold"}); events.append({"e": "quest", "id": killer})
 	var xp := Rules.xp_reward(int(md["xp"]), int(m["level"]), int(p["level"]))
 	_gain_xp(killer, xp)
 	# loot
@@ -552,6 +560,29 @@ func cmd(pid: int, c: Dictionary) -> String:
 			var tmp = p["bag"][a]; p["bag"][a] = p["bag"][b]; p["bag"][b] = tmp
 		"enhance":
 			return _enhance(pid, int(c["slot"]))
+		"quest_accept":
+			var qid: String = c["id"]
+			if not Defs.QUESTS.has(qid): return "Unknown contract"
+			var q: Dictionary = Defs.QUESTS[qid]
+			if not _near_npc(pid, q["giver"]): return "Too far away"
+			if p["quests"].has(qid) or qid in p["quests_done"]: return "Already taken"
+			if int(p["level"]) < int(q["lvl"]): return "Requires level %d" % q["lvl"]
+			if p["quests"].size() >= 5: return "You can hold at most 5 contracts"
+			p["quests"][qid] = 0
+			events.append({"e": "msg", "txt": "Contract accepted: %s" % q["name"], "c": "gold"})
+		"quest_turnin":
+			var qid2: String = c["id"]
+			if not p["quests"].has(qid2): return "Not on that contract"
+			var q2: Dictionary = Defs.QUESTS[qid2]
+			if not _near_npc(pid, q2["giver"]): return "Too far away"
+			if int(p["quests"][qid2]) < int(q2["n"]): return "Not finished yet"
+			var it := _item(q2["item"], 1 if Defs.ITEMS[q2["item"]]["kind"] in Defs.EQUIP_SLOTS else 0, int(q2["item_n"]))
+			if not _give(p, it): return "Make room in your bag first"
+			p["quests"].erase(qid2); p["quests_done"].append(qid2)
+			p["gold"] = int(p["gold"]) + int(q2["gold"])
+			events.append({"e": "msg", "txt": "Contract fulfilled: %s  (+%d XP, +%d gold, %s)" % [q2["name"], q2["xp"], q2["gold"], Defs.item_name(it)], "c": "gold"})
+			events.append({"e": "quest", "id": pid})
+			_gain_xp(pid, int(q2["xp"]))
 		"stat":
 			if int(p["stat_points"]) <= 0: return "No stat points"
 			var st: String = c["stat"]
