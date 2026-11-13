@@ -2,6 +2,12 @@ extends Node3D
 ## Builds the static world from Layout + the Blender GLBs: Lanmen town, Reedwind Plain, horizon, sky.
 const A := "res://assets/"
 var scenes := {}
+var env: Environment
+var sky_mat: ProceduralSkyMaterial
+var sun: DirectionalLight3D
+var lamps: Array = []
+const DAY_LEN := 960.0      # one full day/night cycle in seconds
+var clock := 0.18           # 0..1, starts mid-morning
 
 func model(n: String) -> Node3D:
 	if not scenes.has(n): scenes[n] = load(A + n + ".glb")
@@ -37,7 +43,11 @@ func build() -> void:
 	var w1 := put("wall", Vector2(-11.0, h)); w1.scale = Vector3(0.6, 1.0, 0.99)
 	var w2 := put("wall", Vector2(11.0, h)); w2.scale = Vector3(0.6, 1.0, 0.99)
 	for b in Layout.BUILDINGS: put(b["m"], b["p"], b["yaw"])
-	for l in Layout.LANTERNS: put("lantern", l, 0.0 if l.x < 0 else 180.0)
+	for l in Layout.LANTERNS:
+		put("lantern", l, 0.0 if l.x < 0 else 180.0)
+		var o := OmniLight3D.new(); o.light_color = Color(1.0, 0.55, 0.25); o.omni_range = 9.0; o.light_energy = 0.0
+		var off := 0.95 if l.x < 0 else -0.95
+		o.position = Vector3(l.x + off, 2.6, l.y); o.shadow_enabled = false; add_child(o); lamps.append(o)
 	# banners along the avenue (simple cloth quads)
 	var rng := RandomNumberGenerator.new(); rng.seed = 7
 	# Reedwind Plain: trees, rocks, reeds, grass, props
@@ -105,19 +115,49 @@ func _ember_pit() -> void:
 	m.material_override = mat; m.position = Vector3(c.x, 0.02, c.y); add_child(m)
 
 func environment(parent: Node) -> DirectionalLight3D:
-	var we := WorldEnvironment.new(); var env := Environment.new()
+	var we := WorldEnvironment.new(); env = Environment.new()
 	var sky := Sky.new(); var psm := ProceduralSkyMaterial.new()
 	psm.sky_top_color = Color(0.32, 0.5, 0.78); psm.sky_horizon_color = Color(0.86, 0.78, 0.66)
 	psm.ground_horizon_color = Color(0.75, 0.66, 0.52); psm.ground_bottom_color = Color(0.45, 0.38, 0.3)
 	psm.sun_angle_max = 20.0
+	sky_mat = psm
 	sky.sky_material = psm; env.sky = sky; env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_energy = 0.55; env.tonemap_exposure = 0.95
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true; env.fog_light_color = Color(0.85, 0.77, 0.64); env.fog_density = 0.0022; env.fog_sky_affect = 0.3
 	env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.2
 	we.environment = env; parent.add_child(we)
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-48, 35, 0)
+	sun = DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-48, 35, 0)
 	sun.light_color = Color(1.0, 0.93, 0.8); sun.light_energy = 1.0; sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70.0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	parent.add_child(sun)
 	return sun
+
+const KEYS := [  # clock, sun energy, sun colour, sky top, horizon, ambient
+	[0.00, 1.00, Color(1.0, 0.93, 0.8), Color(0.32, 0.5, 0.78), Color(0.86, 0.78, 0.66), 0.55],
+	[0.55, 1.00, Color(1.0, 0.93, 0.8), Color(0.32, 0.5, 0.78), Color(0.86, 0.78, 0.66), 0.55],
+	[0.65, 0.65, Color(1.0, 0.6, 0.35), Color(0.3, 0.32, 0.55), Color(0.95, 0.55, 0.3), 0.42],
+	[0.72, 0.18, Color(0.55, 0.6, 0.9), Color(0.05, 0.07, 0.18), Color(0.2, 0.18, 0.3), 0.3],
+	[0.88, 0.18, Color(0.55, 0.6, 0.9), Color(0.05, 0.07, 0.18), Color(0.2, 0.18, 0.3), 0.3],
+	[0.95, 0.6, Color(1.0, 0.7, 0.5), Color(0.3, 0.38, 0.62), Color(0.95, 0.68, 0.5), 0.42],
+	[1.00, 1.00, Color(1.0, 0.93, 0.8), Color(0.32, 0.5, 0.78), Color(0.86, 0.78, 0.66), 0.55],
+]
+func day_tick(dt: float) -> void:
+	if env == null: return
+	clock = fmod(clock + dt / DAY_LEN, 1.0)
+	var a: Array = KEYS[0]; var b: Array = KEYS[1]
+	for i in range(KEYS.size() - 1):
+		if clock >= KEYS[i][0] and clock <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; break
+	var f := (clock - float(a[0])) / maxf(0.0001, float(b[0]) - float(a[0]))
+	sun.light_energy = lerpf(a[1], b[1], f); sun.light_color = (a[2] as Color).lerp(b[2], f)
+	sky_mat.sky_top_color = (a[3] as Color).lerp(b[3], f); sky_mat.sky_horizon_color = (a[4] as Color).lerp(b[4], f)
+	sky_mat.ground_horizon_color = sky_mat.sky_horizon_color.darkened(0.15)
+	env.ambient_light_energy = lerpf(a[5], b[5], f)
+	env.fog_light_color = sky_mat.sky_horizon_color
+	sun.rotation_degrees.x = lerpf(-62.0, -20.0, absf(clock - 0.3) / 0.7)
+	var night := clampf(1.0 - (sun.light_energy - 0.18) / 0.5, 0.0, 1.0)
+	for o in lamps: o.light_energy = night * 2.2
+
+func time_label() -> String:
+	var h := int(fmod(clock * 24.0 + 8.0, 24.0)); var m := int(fmod(clock * 24.0 * 60.0, 60.0))
+	return "%02d:%02d" % [h, m]

@@ -255,6 +255,7 @@ func _step_sim(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	_step_sim(dt)
+	world.day_tick(dt)
 	if playing:
 		_wasd(dt)
 		if _npc_pending != "" and sim.rt[pid]["path"].is_empty():
