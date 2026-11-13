@@ -53,6 +53,14 @@ func build() -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		put("poplar", Vector2(side * rng.randf_range(36, 70), rng.randf_range(-60, 28)), rng.randf() * 360, rng.randf_range(0.9, 1.4))
 	put("cart", Vector2(5, 40), 160); put("props", Vector2(6.5, 42), 30); put("stele", Vector2(-6, 38), 0, 0.6)
+	# town life: banners along the avenue, tea tables, drum tower, camels resting outside the gate
+	for z in [-2.0, 8.0, 18.0]:
+		put("banner", Vector2(-4.6, z), 0); put("banner", Vector2(4.6, z), 180)
+	put("tea_set", Vector2(-3.5, 4.5), 0); put("tea_set", Vector2(3.5, 4.5), 40); put("tea_set", Vector2(-14, -10), 10)
+	put("camel", Vector2(-9, 37), 70); put("camel", Vector2(-11.5, 38.5), 95); put("camel", Vector2(10, 35.5), -80)
+	put("cart", Vector2(-13, 35), 10)
+	for i in range(40):   # reed beds in the western marsh
+		put("reeds", Vector2(rng.randf_range(-60, -18), rng.randf_range(55, 85)), rng.randf() * 360, rng.randf_range(0.8, 1.4))
 	_grass(rng)
 	_mountains(rng)
 	_ember_pit()

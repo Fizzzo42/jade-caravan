@@ -220,7 +220,8 @@ func _open_npc(k: String) -> void:
 	_npc_pending = ""
 	var role: String = Defs.NPCS[k]["role"]
 	audio.play("ui")
-	if role == "shop": hud.open("shop", k)
+	if k == "smith": hud.open("talk", k)
+	elif role == "shop": hud.open("shop", k)
 	elif role == "storage": hud.open("storage", "keeper")
 	else: hud.open("talk", k)
 
@@ -334,6 +335,7 @@ func _events() -> void:
 			"coin": audio.play("coin")
 			"equip": hud.mark()
 			"chant": audio.play("buff")
+			"enhance": audio.play("level" if e["ok"] else "error"); actors.pillar(actors.world_pos(pid), Color(0.3, 1, 0.7) if e["ok"] else Color(0.5, 0.5, 0.5), 3.0)
 		hud.mark()
 
 # ------------------------------------------------------------------ web test hooks

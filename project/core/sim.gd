@@ -267,10 +267,11 @@ func _mob_die(m: Dictionary, killer: int) -> void:
 	if rng.randf() < 0.22: _drop(m["pos"], killer, {"item": _item("mp_s" if int(m["level"]) < 6 or rng.randf() < 0.5 else "mp_m", 0, rng.randi_range(1, 3))})
 	if Defs.MOB_MATS.has(m["kind"]) and rng.randf() < (1.0 if boss else 0.45):
 		_drop(m["pos"], killer, {"item": _item(Defs.MOB_MATS[m["kind"]], 0, rng.randi_range(1, 2))})
+	if int(m["level"]) >= 5 and rng.randf() < (1.0 if boss else 0.08): _drop(m["pos"], killer, {"item": _item("jade_shard", 0, rng.randi_range(1, 3 if boss else 1))})
 	var gear_n := 3 if boss else (1 if rng.randf() < 0.13 else 0)
 	for k in range(gear_n):
 		var pool := Rules.gear_pool(int(m["level"]))
-		if boss:   # the Ember Sow favours top-tier gear
+		if boss and int(m["level"]) >= 10:   # the Ember Sow favours top-tier gear
 			pool = pool.filter(func(b): return int(Defs.ITEMS[b].get("lvl", 1)) >= 8)
 		var base: String = pool[rng.randi() % pool.size()]
 		_drop(m["pos"], killer, {"item": _item(base, Rules.roll_rarity(rng, boss))})
@@ -546,6 +547,8 @@ func cmd(pid: int, c: Dictionary) -> String:
 		"swap":
 			var a := int(c["a"]); var b := int(c["b"])
 			var tmp = p["bag"][a]; p["bag"][a] = p["bag"][b]; p["bag"][b] = tmp
+		"enhance":
+			return _enhance(pid, int(c["slot"]))
 		"stat":
 			if int(p["stat_points"]) <= 0: return "No stat points"
 			var st: String = c["stat"]
@@ -585,6 +588,31 @@ func cmd(pid: int, c: Dictionary) -> String:
 			events.append({"e": "teleport", "id": pid})
 		_:
 			return "unknown command"
+	return ""
+
+static func enhance_cost(it: Dictionary) -> Dictionary:
+	var plus := int(it.get("plus", 0))
+	var lvl := int(Defs.ITEMS[it["base"]].get("lvl", 1))
+	var chance: int = [100, 95, 85, 75, 60, 50, 40, 30, 20][mini(plus, 8)]
+	return {"gold": int(30 * (plus + 1) * (plus + 1) * (1 + lvl / 4.0)), "shards": plus + 1, "chance": chance}
+
+func _enhance(pid: int, i: int) -> String:
+	var p: Dictionary = players[pid]
+	if not _near_npc(pid, "smith"): return "Only the weaponsmith can enhance gear"
+	if i < 0 or i >= p["bag"].size() or p["bag"][i] == null: return "Empty"
+	var it: Dictionary = p["bag"][i]
+	if not Defs.ITEMS[it["base"]]["kind"] in Defs.EQUIP_SLOTS: return "Only gear can be enhanced"
+	if int(it["plus"]) >= Defs.ENHANCE_MAX: return "Already at +%d" % Defs.ENHANCE_MAX
+	var c := enhance_cost(it)
+	if int(p["gold"]) < int(c["gold"]): return "Need %d gold" % c["gold"]
+	if _bag_count(p, "jade_shard") < int(c["shards"]): return "Need %d Forge Jade Shards" % c["shards"]
+	p["gold"] = int(p["gold"]) - int(c["gold"]); _take(p, "jade_shard", int(c["shards"]))
+	if rng.randi_range(1, 100) <= int(c["chance"]):
+		it["plus"] = int(it["plus"]) + 1
+		events.append({"e": "enhance", "id": pid, "ok": true}); events.append({"e": "msg", "txt": "The jade sings! %s" % Defs.item_name(it), "c": "gold"})
+	else:
+		if int(it["plus"]) >= 3: it["plus"] = int(it["plus"]) - 1
+		events.append({"e": "enhance", "id": pid, "ok": false}); events.append({"e": "msg", "txt": "The jade cracks... %s" % Defs.item_name(it), "c": "bad"})
 	return ""
 
 func _near_npc(pid: int, npc: String) -> bool:

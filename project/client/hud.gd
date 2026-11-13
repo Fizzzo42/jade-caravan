@@ -333,6 +333,22 @@ func _w_storage(b: VBoxContainer, p: Dictionary) -> void:
 
 func _w_talk(b: VBoxContainer, npc: String) -> void:
 	var l := UiKit.label(Defs.TALK.get(npc, "..."), 16); l.autowrap_mode = TextServer.AUTOWRAP_WORD; l.custom_minimum_size = Vector2(420, 0); b.add_child(l)
+	if npc == "smith":
+		b.add_child(UiKit.button("Trade", func(): close("talk"); open("shop", "smith"), 16))
+		var p: Dictionary = sim.players[pid]
+		b.add_child(UiKit.label("Enhance (gear in your bag):", 16, UiKit.GOLD, true))
+		var any := false
+		for i in range(p["bag"].size()):
+			var it = p["bag"][i]
+			if it == null or not Defs.ITEMS[it["base"]]["kind"] in Defs.EQUIP_SLOTS: continue
+			any = true
+			var c := WorldSim.enhance_cost(it)
+			var h := UiKit.hbox(8); b.add_child(h)
+			h.add_child(_item_button(it, func(): pass, 40))
+			h.add_child(UiKit.label("%s  →  +%d   %d gold, %d shards, %d%%" % [Defs.item_name(it), int(it["plus"]) + 1, c["gold"], c["shards"], c["chance"]], 14))
+			h.add_child(UiKit.button("Enhance", func(): main.send({"c": "enhance", "slot": i}), 14))
+		if not any: b.add_child(UiKit.label("(Unequip gear to enhance it. You have %d shards.)" % sim.count_item(pid, "jade_shard"), 14, Color(0.8, 0.75, 0.65)))
+		else: b.add_child(UiKit.label("Shards in bag: %d.  Failing above +3 lowers the item by one step - never destroys it." % sim.count_item(pid, "jade_shard"), 13, Color(0.8, 0.75, 0.65)))
 	if npc == "sage": b.add_child(UiKit.button("Travel to the edge of the reeds (20 gold)", func(): main.send({"c": "teleport"}); close("talk"), 16))
 
 func _w_menu(b: VBoxContainer) -> void:
@@ -451,6 +467,10 @@ func _w_bot(b: VBoxContainer, p: Dictionary) -> void:
 	_slider(rec, "Cast Jade Mend below % HP", S, "heal_pct", 0, 95, 5)
 	_slider(rec, "Rest between fights below % HP", S, "rest_below", 0, 90, 5)
 	_slider(rec, "...and rest until % HP", S, "rest_until", 30, 100, 5)
+	_slider(rec, "Flee home (scroll) below % HP when out of tonics", S, "flee_hp", 0, 60, 5)
+	_spin(rec, "Use AoE skills first when this many foes attack me (0 = off)", S, "aoe_at", 0, 8)
+	_option(rec, "Spend new stat points automatically", S, "auto_stats", ["none", "str", "int", "split"], {"none": "No - I'll do it", "str": "All into STR", "int": "All into INT", "split": "Alternate STR/INT"})
+	_spin(rec, "Stop after N minutes (0 = never)", S, "time_limit", 0, 600)
 	# --- Loot
 	var lt := UiKit.vbox(6); lt.name = "Loot filter"; tabs.add_child(lt)
 	var L: Dictionary = S["loot"]

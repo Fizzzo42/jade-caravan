@@ -50,7 +50,7 @@ static func derive(p: Dictionary, buffs: Dictionary = {}) -> Dictionary:
 	d["patk"] = patk; d["matk"] = matk
 	d["pdef"] = (_base_sum(p, "pdef") + s * 0.4) * (1.0 + (_bonus_sum(p, "pdef_pct") + buff_sum(buffs, "pdef_pct")) / 100.0)
 	d["mdef"] = (_base_sum(p, "mdef") + i * 0.4) * (1.0 + buff_sum(buffs, "mdef_pct") / 100.0)
-	d["block"] = _base_sum(p, "block")
+	d["block"] = _base_sum(p, "block") + buff_sum(buffs, "block")
 	d["crit"] = 5.0 + _bonus_sum(p, "crit") + buff_sum(buffs, "crit")
 	d["aspd"] = float(wd.get("aspd", 1.4)) / (1.0 + buff_sum(buffs, "aspd_pct") / 100.0)
 	d["range"] = float(wd.get("range", 1.8)) + (buff_sum(buffs, "range") if wd.get("wtype", "") == "bow" else 0.0)

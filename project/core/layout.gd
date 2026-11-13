@@ -30,6 +30,7 @@ const BUILDINGS := [
 	{"m": "props", "p": Vector2(9, 21), "yaw": 0, "s": Vector2(1.0, 0.8)},
 	{"m": "props", "p": Vector2(-17, 9.5), "yaw": 70, "s": Vector2(0.9, 0.9)},
 	{"m": "props", "p": Vector2(17, -10), "yaw": 30, "s": Vector2(0.9, 0.9)},
+	{"m": "drum_tower", "p": Vector2(-23, -25), "yaw": 0, "s": Vector2(3.0, 3.0), "deco": true},
 	{"m": "willow", "p": Vector2(-24, -6), "yaw": 0, "s": Vector2(0.5, 0.5)},
 	{"m": "willow", "p": Vector2(24, -6), "yaw": 40, "s": Vector2(0.5, 0.5)},
 	{"m": "poplar", "p": Vector2(-8, -12), "yaw": 0, "s": Vector2(0.4, 0.4)},

@@ -42,6 +42,7 @@ const SKILLS := {
 	"shield_bash": {"name": "Shield Bash", "tree": "blade", "req": 7, "type": "attack", "dmg": "phys", "mult": 1.5, "stun": 2.0, "cd": 12.0, "mp": 30, "icon": "SB", "desc": "Slam the shield, stunning the foe for 2 s."},
 	"iron_oath": {"name": "Iron Oath", "tree": "blade", "req": 9, "type": "buff", "cd": 60.0, "mp": 40, "dur": 120.0, "fx": {"hp_pct": 15, "patk_pct": 10}, "icon": "IO", "desc": "+15% max HP and +10% physical attack."},
 	"gate_breaker": {"name": "Gatebreaker", "tree": "blade", "req": 12, "type": "aoe", "aoe_on": "self", "radius": 3.0, "dmg": "phys", "mult": 2.2, "cd": 14.0, "mp": 45, "icon": "GB", "desc": "A shield-led charge that shakes everything near you."},
+	"thousand_walls": {"name": "Thousand Walls", "tree": "blade", "req": 15, "type": "buff", "cd": 90.0, "mp": 60, "dur": 45.0, "fx": {"pdef_pct": 45, "hp_pct": 20, "block": 0}, "icon": "TW", "desc": "Become an unbreakable rampart: +45% physical defence, +20% max HP."},
 	# Moon Glaive
 	"crescent_sweep": {"name": "Crescent Sweep", "tree": "glaive", "req": 1, "type": "aoe", "aoe_on": "self", "radius": 3.0, "dmg": "phys", "mult": 1.35, "cd": 4.0, "mp": 15, "icon": "CS", "desc": "Sweep the glaive in a full circle."},
 	"dragon_thrust": {"name": "Rising Dragon Thrust", "tree": "glaive", "req": 3, "type": "attack", "dmg": "phys", "mult": 2.3, "cd": 7.0, "mp": 22, "icon": "DT", "desc": "A lunging thrust that lifts the blade skyward."},
@@ -49,23 +50,27 @@ const SKILLS := {
 	"windmill": {"name": "Turning Windmill", "tree": "glaive", "req": 6, "type": "aoe", "aoe_on": "self", "radius": 3.6, "dmg": "phys", "mult": 1.9, "cd": 10.0, "mp": 35, "icon": "TW", "desc": "Spin the glaive overhead, cutting all around."},
 	"heaven_split": {"name": "Heaven Splitter", "tree": "glaive", "req": 9, "type": "attack", "dmg": "phys", "mult": 3.6, "cd": 18.0, "mp": 50, "icon": "HS", "desc": "Leap and bring the glaive down like lightning."},
 	"tide_of_blades": {"name": "Tide of Blades", "tree": "glaive", "req": 12, "type": "aoe", "aoe_on": "target", "radius": 4.0, "dmg": "phys", "mult": 2.6, "cd": 16.0, "mp": 55, "icon": "TB", "desc": "A rolling flurry that floods the target's area."},
+	"crescent_storm": {"name": "Crescent Storm", "tree": "glaive", "req": 15, "type": "aoe", "aoe_on": "self", "radius": 5.0, "dmg": "phys", "mult": 3.4, "cd": 24.0, "mp": 75, "icon": "CR", "desc": "A storm of moon-arcs scything everything within 5 m."},
 	# Wind Bow
 	"swift_shot": {"name": "Swift Shot", "tree": "bow", "req": 1, "type": "attack", "dmg": "phys", "mult": 1.55, "cd": 3.0, "mp": 10, "icon": "SS", "desc": "A quick, well-aimed arrow."},
 	"hawk_eye": {"name": "Hawk Eye", "tree": "bow", "req": 3, "type": "buff", "cd": 30.0, "mp": 20, "dur": 90.0, "fx": {"range": 4.0, "crit": 10}, "icon": "HE", "desc": "+4 m range and +10% critical chance."},
 	"fleet_foot": {"name": "Fleet Foot", "tree": "bow", "req": 4, "type": "buff", "cd": 30.0, "mp": 18, "dur": 60.0, "fx": {"speed_pct": 25}, "icon": "FF", "desc": "+25% movement speed."},
-	"scatter_rain": {"name": "Scatter Rain", "tree": "bow", "req": 5, "type": "aoe", "aoe_on": "target", "radius": 4.0, "dmg": "phys", "mult": 1.6, "cd": 10.0, "mp": 32, "icon": "SR", "desc": "Loose a volley that rains around the target."},
+	"scatter_rain": {"name": "Scatter Rain", "tree": "bow", "req": 5, "type": "aoe", "aoe_on": "target", "radius": 4.0, "dmg": "phys", "mult": 1.6, "cd": 10.0, "mp": 32, "icon": "VR", "desc": "Loose a volley that rains around the target."},
 	"piercing_gale": {"name": "Piercing Gale", "tree": "bow", "req": 7, "type": "attack", "dmg": "phys", "mult": 2.9, "cd": 9.0, "mp": 30, "icon": "PG", "desc": "An arrow wrapped in a howling wind."},
 	"sky_lance": {"name": "Sky Lance", "tree": "bow", "req": 11, "type": "attack", "dmg": "phys", "mult": 4.0, "cd": 20.0, "mp": 55, "icon": "SL", "desc": "A charged shot that falls from high above."},
+	"falling_star": {"name": "Falling Star Volley", "tree": "bow", "req": 15, "type": "aoe", "aoe_on": "target", "radius": 5.0, "dmg": "phys", "mult": 2.9, "cd": 22.0, "mp": 70, "icon": "FS", "desc": "Arrows fall like a meteor shower around the target."},
 	# Lantern Arts (INT, any class)
 	"ember_dart": {"name": "Ember Dart", "tree": "ember", "req": 1, "type": "attack", "dmg": "mag", "mult": 1.6, "range": 16.0, "cd": 2.5, "mp": 14, "icon": "ED", "desc": "Flick a spark of inner fire."},
 	"flame_lotus": {"name": "Flame Lotus", "tree": "ember", "req": 4, "type": "aoe", "aoe_on": "target", "radius": 3.5, "dmg": "mag", "mult": 2.0, "range": 14.0, "cd": 9.0, "mp": 35, "icon": "FL", "desc": "A lotus of flame blooms under the target."},
 	"burning_mark": {"name": "Burning Mark", "tree": "ember", "req": 6, "type": "dot", "dmg": "mag", "mult": 0.55, "ticks": 6, "range": 14.0, "cd": 12.0, "mp": 26, "icon": "BM", "desc": "Brand the foe; it burns every second for 6 s."},
 	"lantern_ward": {"name": "Lantern Glow", "tree": "ember", "req": 3, "type": "buff", "cd": 30.0, "mp": 22, "dur": 90.0, "fx": {"matk_pct": 15}, "icon": "LG", "desc": "+15% magical attack."},
 	"phoenix_ascent": {"name": "Phoenix Ascent", "tree": "ember", "req": 9, "type": "attack", "dmg": "mag", "mult": 3.7, "range": 15.0, "cd": 20.0, "mp": 60, "icon": "PA", "desc": "A firebird bursts from your palm."},
+	"ember_ring": {"name": "Ring of Embers", "tree": "ember", "req": 12, "type": "aoe", "aoe_on": "self", "radius": 4.0, "dmg": "mag", "mult": 2.4, "cd": 15.0, "mp": 55, "icon": "RE", "desc": "Inner fire erupts in a ring around you."},
 	# Jade Breath (INT, any class)
 	"jade_mend": {"name": "Jade Mend", "tree": "jade", "req": 1, "type": "heal", "base": 40, "mult": 1.1, "cd": 8.0, "mp": 30, "icon": "JM", "desc": "Restore HP (scales with magical attack)."},
 	"jade_skin": {"name": "Jade Skin", "tree": "jade", "req": 3, "type": "buff", "cd": 30.0, "mp": 25, "dur": 120.0, "fx": {"mdef_pct": 25, "pdef_pct": 10}, "icon": "JS", "desc": "+25% magic and +10% physical defence."},
 	"flowing_qi": {"name": "Flowing Qi", "tree": "jade", "req": 5, "type": "buff", "cd": 45.0, "mp": 10, "dur": 60.0, "fx": {"mp_regen": 6.0}, "icon": "FQ", "desc": "Regain 6 MP every second."},
+	"spring_rain": {"name": "Spring Rain", "tree": "jade", "req": 11, "type": "heal", "base": 120, "mult": 1.8, "cd": 20.0, "mp": 60, "icon": "SR", "desc": "A great restoring breath (scales with magical attack)."},
 	"celestial_ward": {"name": "Celestial Ward", "tree": "jade", "req": 8, "type": "shield", "pct": 30, "cd": 60.0, "mp": 45, "dur": 30.0, "icon": "CW", "desc": "A ward absorbing damage equal to 30% of max HP."},
 }
 
@@ -76,7 +81,10 @@ const MOBS := {
 	"vulture": {"name": "Dust Kite", "level": 4, "hp": 170, "atk": 22, "def": 8, "mdef": 12, "xp": 42, "gold": [8, 18], "speed": 4.6, "aggro": 0.0, "range": 1.8, "aspd": 1.5, "model": "mob_vulture", "scale": 1.0},
 	"boar": {"name": "Ashback Boar", "level": 5, "hp": 320, "atk": 30, "def": 16, "mdef": 10, "xp": 66, "gold": [12, 26], "speed": 3.8, "aggro": 8.0, "range": 2.2, "aspd": 2.0, "model": "mob_boar", "scale": 1.0},
 	"skink": {"name": "Sunscale Skink", "level": 7, "hp": 440, "atk": 42, "def": 22, "mdef": 20, "xp": 98, "gold": [18, 36], "speed": 4.0, "aggro": 9.0, "range": 2.2, "aspd": 1.7, "model": "mob_skink", "scale": 1.0},
-	"tuskara": {"name": "Tuskara, the Ember Sow", "level": 10, "hp": 4200, "atk": 78, "def": 40, "mdef": 34, "xp": 1100, "gold": [300, 520], "speed": 4.2, "aggro": 12.0, "range": 3.4, "aspd": 2.2, "model": "mob_boar_king", "scale": 1.0, "unique": true, "respawn": 300.0, "slam": {"radius": 5.0, "mult": 1.6, "cd": 9.0}},
+	"greywhisker": {"name": "Greywhisker, Fox of the Mist", "level": 6, "hp": 1500, "atk": 40, "def": 18, "mdef": 22, "xp": 420, "gold": [120, 220], "speed": 5.0, "aggro": 10.0, "range": 2.0, "aspd": 1.3, "model": "mob_fox_unique", "scale": 1.0, "unique": true, "respawn": 180.0},
+	"scorpion": {"name": "Glassback Scorpion", "level": 9, "hp": 620, "atk": 58, "def": 34, "mdef": 18, "xp": 150, "gold": [24, 48], "speed": 3.6, "aggro": 8.0, "range": 2.2, "aspd": 1.8, "model": "mob_scorpion", "scale": 1.0},
+	"ram": {"name": "Ridgehorn Ram", "level": 11, "hp": 860, "atk": 70, "def": 40, "mdef": 26, "xp": 215, "gold": [30, 60], "speed": 4.4, "aggro": 0.0, "range": 2.3, "aspd": 2.0, "model": "mob_ram", "scale": 1.0},
+	"tuskara": {"name": "Tuskara, the Ember Sow", "level": 10, "hp": 9500, "atk": 96, "def": 56, "mdef": 40, "xp": 1100, "gold": [300, 520], "speed": 4.2, "aggro": 12.0, "range": 3.4, "aspd": 2.2, "model": "mob_boar_king", "scale": 1.0, "unique": true, "respawn": 300.0, "slam": {"radius": 5.0, "mult": 1.6, "cd": 9.0}},
 }
 const ZONES := [
 	{"mob": "hopper", "center": Vector2(-14, 44), "radius": 11.0, "count": 9},
@@ -87,6 +95,9 @@ const ZONES := [
 	{"mob": "skink", "center": Vector2(-30, 104), "radius": 13.0, "count": 8},
 	{"mob": "skink", "center": Vector2(30, 102), "radius": 11.0, "count": 6},
 	{"mob": "tuskara", "center": Vector2(0, 122), "radius": 4.0, "count": 1},
+	{"mob": "greywhisker", "center": Vector2(-40, 76), "radius": 5.0, "count": 1},
+	{"mob": "scorpion", "center": Vector2(50, 94), "radius": 12.0, "count": 8},
+	{"mob": "ram", "center": Vector2(48, 124), "radius": 13.0, "count": 7},
 ]
 const FIELD_RECT := Rect2(-70, 30, 140, 110)   # x, z, w, h of walkable plain outside the south gate
 
@@ -102,6 +113,16 @@ const ITEMS := {
 	"bow_1": {"name": "Reed Bow", "kind": "weapon", "wtype": "bow", "lvl": 1, "patk": 13, "matk": 8, "aspd": 1.3, "range": 15.0, "price": 45},
 	"bow_2": {"name": "Horn Bow", "kind": "weapon", "wtype": "bow", "lvl": 4, "patk": 24, "matk": 14, "aspd": 1.3, "range": 16.0, "price": 280},
 	"bow_3": {"name": "Skywhistle Bow", "kind": "weapon", "wtype": "bow", "lvl": 8, "patk": 40, "matk": 22, "aspd": 1.25, "range": 17.0, "price": 950},
+	"sabre_4": {"name": "Ninefold Dragon Sabre", "kind": "weapon", "wtype": "blade", "lvl": 12, "patk": 68, "matk": 28, "aspd": 1.1, "range": 2.3, "price": 2600},
+	"glaive_4": {"name": "Moonfall Glaive", "kind": "weapon", "wtype": "glaive", "lvl": 12, "patk": 84, "matk": 22, "aspd": 1.4, "range": 2.9, "price": 2700},
+	"bow_4": {"name": "Cloudpiercer Bow", "kind": "weapon", "wtype": "bow", "lvl": 12, "patk": 62, "matk": 34, "aspd": 1.2, "range": 18.0, "price": 2700},
+	"shield_4": {"name": "Gatewarden Shield", "kind": "shield", "lvl": 12, "pdef": 30, "mdef": 17, "block": 20, "price": 2100},
+	"head_4": {"name": "Gilded Lamellar Helm", "kind": "head", "lvl": 12, "pdef": 18, "mdef": 14, "price": 1500},
+	"chest_4": {"name": "Gilded Lamellar Coat", "kind": "chest", "lvl": 12, "pdef": 33, "mdef": 22, "price": 2100},
+	"legs_4": {"name": "Gilded Lamellar Tassets", "kind": "legs", "lvl": 12, "pdef": 23, "mdef": 17, "price": 1800},
+	"feet_4": {"name": "Windstrider Boots", "kind": "feet", "lvl": 12, "pdef": 14, "mdef": 11, "speed": 0.6, "price": 1400},
+	"ring_3": {"name": "Sunstone Ring", "kind": "ring", "lvl": 10, "mdef": 9, "hp": 80, "mp": 50, "price": 1100},
+	"neck_3": {"name": "Phoenix Feather Torque", "kind": "neck", "lvl": 10, "mdef": 12, "mp": 90, "hp": 40, "price": 1200},
 	"shield_1": {"name": "Wicker Shield", "kind": "shield", "lvl": 1, "pdef": 6, "mdef": 3, "block": 8, "price": 30},
 	"shield_2": {"name": "Bronze Buckler", "kind": "shield", "lvl": 4, "pdef": 12, "mdef": 6, "block": 12, "price": 210},
 	"shield_3": {"name": "Tortoise-Shell Shield", "kind": "shield", "lvl": 8, "pdef": 20, "mdef": 11, "block": 16, "price": 760},
@@ -129,10 +150,14 @@ const ITEMS := {
 	"fang": {"name": "Fox Fang", "kind": "material", "stack": 50, "price": 0, "sell": 4},
 	"hide": {"name": "Ashback Hide", "kind": "material", "stack": 50, "price": 0, "sell": 9},
 	"scale": {"name": "Sun Scale", "kind": "material", "stack": 50, "price": 0, "sell": 14},
+	"glass_sting": {"name": "Glass Sting", "kind": "material", "stack": 50, "price": 0, "sell": 22},
+	"ridge_horn": {"name": "Ridge Horn", "kind": "material", "stack": 50, "price": 0, "sell": 30},
+	"mist_pelt": {"name": "Mist Pelt", "kind": "material", "stack": 50, "price": 0, "sell": 120},
+	"jade_shard": {"name": "Forge Jade Shard", "kind": "material", "stack": 50, "price": 40, "desc": "Used by the smith to enhance gear."},
 	"ember_tusk": {"name": "Ember Tusk", "kind": "material", "stack": 50, "price": 0, "sell": 260},
 }
 const EQUIP_SLOTS := ["weapon", "shield", "head", "chest", "legs", "feet", "ring", "neck"]
-const MOB_MATS := {"fox": "fang", "boar": "hide", "skink": "scale", "tuskara": "ember_tusk"}
+const MOB_MATS := {"fox": "fang", "boar": "hide", "skink": "scale", "tuskara": "ember_tusk", "scorpion": "glass_sting", "ram": "ridge_horn", "greywhisker": "mist_pelt"}
 
 # Random bonus lines on Fine+ items.
 const BONUSES := {
@@ -145,8 +170,8 @@ const BONUSES := {
 
 # Merchants: id -> what they sell.
 const SHOPS := {
-	"smith": {"title": "Weaponsmith Bao", "sells": ["sabre_1", "sabre_2", "sabre_3", "glaive_1", "glaive_2", "glaive_3", "bow_1", "bow_2", "bow_3", "shield_1", "shield_2", "shield_3"]},
-	"tailor": {"title": "Armourer Meilin", "sells": ["head_1", "chest_1", "legs_1", "feet_1", "head_2", "chest_2", "legs_2", "feet_2", "head_3", "chest_3", "legs_3", "feet_3", "ring_1", "ring_2", "neck_1", "neck_2"]},
+	"smith": {"title": "Weaponsmith Bao", "sells": ["sabre_1", "sabre_2", "sabre_3", "sabre_4", "glaive_1", "glaive_2", "glaive_3", "glaive_4", "bow_1", "bow_2", "bow_3", "bow_4", "shield_1", "shield_2", "shield_3", "shield_4", "jade_shard"]},
+	"tailor": {"title": "Armourer Meilin", "sells": ["head_1", "chest_1", "legs_1", "feet_1", "head_2", "chest_2", "legs_2", "feet_2", "head_3", "chest_3", "legs_3", "feet_3", "head_4", "chest_4", "legs_4", "feet_4", "ring_1", "ring_2", "ring_3", "neck_1", "neck_2", "neck_3"]},
 	"herbal": {"title": "Herbalist Old Fen", "sells": ["hp_s", "hp_m", "mp_s", "mp_m", "scroll_return"]},
 }
 # NPC placement in town (x, z, facing yaw degrees) -- see client/world_view.gd for the buildings.
@@ -158,8 +183,10 @@ const NPCS := {
 	"sage": {"name": "Waystone Sage Ilu", "model": "npc_sage", "pos": Vector2(0, -8), "role": "teleport"},
 	"guard": {"name": "Gate Captain Hu", "model": "npc_guard", "pos": Vector2(-5.5, 25), "role": "talk"},
 }
+const ENHANCE_MAX := 9
 const TALK := {
-	"guard": "The plain beyond the gate is quiet near the walls - hoppers and kites. Past the reeds the foxes hunt in packs, the boars charge anything that moves, and in the south dunes the skinks bask. Something huge and burning has been seen by the old ember pit... I'd stay clear until you're seasoned.",
+	"smith": "Steel remembers the hand that forges it. Bring me Forge Jade Shards and gold and I can enhance your gear - though the higher it climbs, the likelier the jade cracks.",
+	"guard": "The plain beyond the gate is quiet near the walls - hoppers and kites. Past the reeds the foxes hunt in packs, the boars charge anything that moves, and in the south dunes the skinks bask. Something huge and burning sleeps in the old ember pit to the south, and hunters swear a pale fox walks in the western mist. East, past the dunes, glass-backed scorpions and ridgehorn rams roam. I'd stay clear until you're seasoned.",
 	"sage": "This waystone links Lanmen to the caravan roads. The eastern routes are still closed, but for 20 gold I can send you to the edge of the reeds.",
 }
 

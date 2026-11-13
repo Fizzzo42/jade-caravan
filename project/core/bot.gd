@@ -28,6 +28,7 @@ static func default_settings() -> Dictionary:
 		"hp_pot": 55, "mp_pot": 30, "heal_pct": 45, "rest_below": 35, "rest_until": 85,
 		"loot": {"gold": true, "potions": true, "materials": true, "gear_min": 0, "radius": 12.0, "only_mine": true},
 		"ret": {"bag_free": 2, "hp_pots": 4, "mp_pots": 2, "use_scroll": true, "on_death": true},
+		"auto_stats": "none", "flee_hp": 20, "time_limit": 0, "aoe_at": 3,
 		"supply": {"hp": "hp_s", "hp_n": 60, "mp": "mp_s", "mp_n": 40, "scrolls": 2, "sell_below": 2, "sell_mats": true, "store_mats": false},
 	}
 
@@ -80,6 +81,12 @@ func tick(sim: WorldSim, pid: int, dt: float) -> void:
 			status = "Fallen - autopilot stopped"; stop()
 		return
 	if r["chant"] > 0: status = "Chanting homeward..."; return
+	if int(s["time_limit"]) > 0 and session["t"] > float(s["time_limit"]) * 60.0:
+		events_msg(sim, "Autopilot: session time limit reached - stopping."); stop(); return
+	if int(p["stat_points"]) > 0 and s["auto_stats"] != "none":
+		var which: String = s["auto_stats"]
+		if which == "split": which = "str" if int(p["str"]) <= int(p["int"]) else "int"
+		sim.cmd(pid, {"c": "stat", "stat": which})
 	var hp_pct := 100.0 * float(p["hp"]) / float(st["max_hp"])
 	var mp_pct := 100.0 * float(p["mp"]) / float(st["max_mp"])
 	# --- survival always first
@@ -99,6 +106,10 @@ func tick(sim: WorldSim, pid: int, dt: float) -> void:
 			_go_home(sim, pid); return
 		"shop":
 			_do_shop(sim, pid); return
+	# --- emergency: low HP and nothing left to drink
+	if hp_pct < float(s["flee_hp"]) and _pots(sim, pid, "hp") == 0 and sim.count_item(pid, "scroll_return") > 0 and state != "return":
+		events_msg(sim, "Autopilot: HP critical and out of tonics - fleeing home!")
+		sim.cmd(pid, {"c": "stop"}); sim.cmd(pid, {"c": "use_item", "base": "scroll_return"}); state = "return"; session["trips"] += 1; return
 	# --- in the hunting ground
 	var why := _need_return(sim, pid)
 	if why != "":
@@ -199,6 +210,13 @@ func _choose(sim: WorldSim, pid: int) -> int:
 func _rotation(sim: WorldSim, pid: int, tgt: int) -> void:
 	var r: Dictionary = sim.rt[pid]
 	if r["queued"] != "" or r["lock"] > 0: return
+	var crowd := 0
+	for m in sim.mobs.values():
+		if m["alive"] and m["pos"].distance_to(sim.pos_of(pid)) < 5.0 and (int(m["target"]) == pid): crowd += 1
+	if int(s["aoe_at"]) > 0 and crowd >= int(s["aoe_at"]):   # crowd: AoE skills first
+		for e in s["rotation"]:
+			if e.get("on", true) and Defs.SKILLS[e["id"]]["type"] == "aoe" and sim.can_cast(pid, e["id"]) == "":
+				if sim.cmd(pid, {"c": "skill", "id": e["id"], "target": tgt}) == "": return
 	for e in s["rotation"]:
 		if not e.get("on", true): continue
 		var sid: String = e["id"]

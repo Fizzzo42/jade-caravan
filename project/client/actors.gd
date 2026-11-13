@@ -68,10 +68,10 @@ func _make_mob(m: Dictionary) -> Dictionary:
 	var md: Dictionary = Defs.MOBS[m["kind"]]
 	var n := Node3D.new(); add_child(n)
 	var model: Node3D = world.model(md["model"]); n.add_child(model)
-	var hgt: float = {"hopper": 1.1, "fox": 1.3, "vulture": 1.9, "boar": 1.7, "skink": 1.0, "tuskara": 3.2}[m["kind"]]
+	var hgt: float = {"hopper": 1.1, "fox": 1.3, "vulture": 1.9, "boar": 1.7, "skink": 1.0, "tuskara": 3.2, "greywhisker": 1.4, "scorpion": 1.7, "ram": 1.6}.get(m["kind"], 1.5)
 	var lb := _label("%s  Lv %d" % [md["name"], m["level"]], Color.WHITE, hgt + 0.55, 40 if not md.get("unique", false) else 54); n.add_child(lb)
 	var bars := _bar(n, hgt + 0.3)
-	_pick_body(n, 2, 0.7 if m["kind"] != "tuskara" else 1.6, hgt, m["id"])
+	_pick_body(n, 2, 1.6 if m["kind"] == "tuskara" else 0.8, hgt, m["id"])
 	return {"node": n, "model": model, "label": lb, "bar_bg": bars[0], "bar": bars[1], "kind": "mob", "t": randf() * 10.0, "atk": 0.0, "hgt": hgt, "dead_t": 0.0}
 
 func level_color(ml: int, pl: int) -> Color:
