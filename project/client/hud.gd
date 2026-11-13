@@ -44,7 +44,8 @@ func _player_frame() -> void:
 	mp_lbl = UiKit.label("", 14); mp_bar.add_child(mp_lbl); mp_lbl.position = Vector2(70, -2); mp_lbl.custom_minimum_size = Vector2(120, 0); mp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	buff_row = UiKit.hbox(3); v.add_child(buff_row); buff_row.custom_minimum_size = Vector2(0, 26)
 	quest_lbl = RichTextLabel.new(); quest_lbl.bbcode_enabled = true; quest_lbl.fit_content = true; quest_lbl.custom_minimum_size = Vector2(300, 0)
-	quest_lbl.position = Vector2(14, 150); quest_lbl.mouse_filter = MOUSE_FILTER_IGNORE; quest_lbl.add_theme_font_size_override("normal_font_size", 14); add_child(quest_lbl)
+	quest_lbl.position = Vector2(14, 150); quest_lbl.mouse_filter = MOUSE_FILTER_IGNORE; quest_lbl.add_theme_font_size_override("normal_font_size", 14)
+	quest_lbl.add_theme_constant_override("outline_size", 5); quest_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); add_child(quest_lbl)
 
 func _target_frame() -> void:
 	tgt_panel = PanelContainer.new(); tgt_panel.position = Vector2(-170, 10); add_child(tgt_panel)

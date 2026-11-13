@@ -66,6 +66,10 @@ func _process(_dt: float) -> void:
 				var t := int(r["target"])
 				print("f=%d kills=%d hp=%d pos=%s tgt=%d path=%d atkcd=%.2f lock=%.2f pick=%d q=%s st=%s %s" % [f, p["kills"], p["hp"], str(main.sim.pos_of(1)), t, r["path"].size(), r["atk_cd"], r["lock"], r["pick"], r["queued"], main.bot.status, str(main.sim.mobs[t]["pos"]) + " hp" + str(main.sim.mobs[t]["hp"]) if main.sim.mobs.has(t) else ""])
 			if f == 420: get_tree().quit()
+		"quest":
+			if f == 5: main._start(WorldSim.new_player("Wenshu", "blade"), {}); main.sim.set_pos(1, Defs.NPCS["guard"]["pos"] + Vector2(1.5, 1.5)); main.sim.cmd(1, {"c": "quest_accept", "id": "q_hoppers"}); main.sim.players[1]["quests"]["q_hoppers"] = 7; main.hud.open("talk", "guard")
+			if f == 60: snap("contracts")
+			if f == 62: get_tree().quit()
 		"night":
 			if f == 5: main._start(WorldSim.new_player("Wenshu", "bow"), {}); main.world.clock = 0.8; main.sim.set_pos(1, Vector2(0, 16)); main.cam_yaw = 3.1; main.cam_pitch = 0.32; main.cam_dist = 16.0
 			if f == 70: snap("town_night")
