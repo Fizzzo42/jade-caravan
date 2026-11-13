@@ -57,6 +57,15 @@ func _process(_dt: float) -> void:
 			if f == 900: main.hud.open("bot")
 			if f == 930: snap("bot_running")
 			if f == 932: get_tree().quit()
+		"repro":
+			if f == 5: main._js_cmd(["new glaive"])
+			if f == 10: main._js_cmd(["teleport -12 42"])
+			if f == 20: main._js_cmd(["bot"])
+			if f % 60 == 0:
+				var p: Dictionary = main.sim.players[1]; var r: Dictionary = main.sim.rt[1]
+				var t := int(r["target"])
+				print("f=%d kills=%d hp=%d pos=%s tgt=%d path=%d atkcd=%.2f lock=%.2f pick=%d q=%s st=%s %s" % [f, p["kills"], p["hp"], str(main.sim.pos_of(1)), t, r["path"].size(), r["atk_cd"], r["lock"], r["pick"], r["queued"], main.bot.status, str(main.sim.mobs[t]["pos"]) + " hp" + str(main.sim.mobs[t]["hp"]) if main.sim.mobs.has(t) else ""])
+			if f == 420: get_tree().quit()
 		"boss":
 			if f == 5:
 				var p2 := WorldSim.new_player("Anaru", "bow")

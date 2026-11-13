@@ -372,8 +372,11 @@ func _player_tick(pid: int, dt: float) -> void:
 				r["atk_cd"] = s["aspd"]
 				var res := Rules.damage(rng, s["patk"], 1.0, float(Defs.MOBS[m["kind"]]["def"]), int(p["level"]), int(m["level"]), s["crit"])
 				events.append({"e": "atk", "id": pid, "tgt": tgt, "w": Defs.CLASSES[p["cls"]]["weapon"]})
-				if res["miss"]: events.append({"e": "miss", "id": tgt, "txt": "Miss"}); if int(m["target"]) == -1: m["target"] = pid
-				else: _hit_mob(m, pid, res["amt"], res["crit"], "phys")
+				if res["miss"]:
+					events.append({"e": "miss", "id": tgt, "txt": "Miss"})
+					if int(m["target"]) == -1: m["target"] = pid
+				else:
+					_hit_mob(m, pid, res["amt"], res["crit"], "phys")
 	# movement
 	r["moving"] = false
 	if not r["path"].is_empty():
