@@ -1,0 +1,68 @@
+extends Node
+## Screenshot harness: boots main, runs a scripted scenario, saves PNGs.
+## usage: godot --path . res://tests/shot.tscn -- <outdir> <scenario>
+var main: Node
+var out := "/tmp"
+var scen := "overview"
+var f := 0
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 0: out = a[0]
+	if a.size() > 1: scen = a[1]
+	main = load("res://main.tscn").instantiate(); add_child(main)
+
+func snap(n: String) -> void:
+	var img := get_viewport().get_texture().get_image(); img.save_png(out + "/" + n + ".png"); print("saved ", n)
+
+func _process(_dt: float) -> void:
+	f += 1
+	match scen:
+		"title":
+			if f == 40: snap("title")
+			if f == 42: main._creation()
+			if f == 70: snap("create")
+			if f == 72: get_tree().quit()
+		"town":
+			if f == 5: main._start(WorldSim.new_player("Suyin", "glaive"), {})
+			if f == 8: main.cam_yaw = 0.3; main.cam_pitch = 0.55; main.cam_dist = 34.0; main.sim.set_pos(1, Vector2(0, 22))
+			if f == 60: snap("town_overview")
+			if f == 62: main.sim.set_pos(1, Vector2(-6, 11)); main.cam_yaw = -0.6; main.cam_pitch = 0.4; main.cam_dist = 12.0
+			if f == 100: main._open_npc("smith"); 
+			if f == 130: snap("shop")
+			if f == 132: get_tree().quit()
+		"combat":
+			if f == 5:
+				var p := WorldSim.new_player("Liang", "blade")
+				main._start(p, {}); p["level"] = 6; p["sp"] = 40; p["stat_points"] = 4
+				var s0: WorldSim = main.sim
+				for b in ["sabre_2", "head_2", "ring_2", "neck_1", "legs_2"]: s0._give(p, s0._item(b, s0.rng.randi_range(0, 3)))
+				var s: WorldSim = main.sim
+				for t in ["blade", "blade", "blade", "blade", "blade", "blade", "jade", "jade", "jade"]: s.cmd(1, {"c": "mastery", "tree": t})
+				for sk in ["riverstone_cut", "tortoise_stance", "twin_crane", "jade_mend", "jade_skin"]: print(sk, s.cmd(1, {"c": "learn", "id": sk})); main.add_to_bar({"t": "skill", "id": sk})
+				s.set_pos(1, Vector2(-14, 50))
+				main.cam_yaw = 0.8; main.cam_pitch = 0.5; main.cam_dist = 11.0
+			if f == 20: main.send({"c": "skill", "id": "tortoise_stance"})
+			if f == 30: main._tab_target()
+			if f > 30 and f % 40 == 0: main.send({"c": "skill", "id": "riverstone_cut"}); main.send({"c": "skill", "id": "twin_crane"})
+			if f > 30 and int(main.sim.rt[1]["target"]) == -1: main._tab_target()
+			if f == 230: snap("combat")
+			if f == 232: main.hud.open("skills")
+			if f == 260: snap("skills")
+			if f == 262: main.hud.close_all(); main.hud.open("bag"); main.hud.open("char")
+			if f == 290: snap("inventory")
+			if f == 292: main.hud.close_all(); main.hud.open("bot")
+			if f == 320: snap("bot_settings")
+			if f == 322: main.toggle_bot(); main.hud.close_all()
+			if f == 900: main.hud.open("bot")
+			if f == 930: snap("bot_running")
+			if f == 932: get_tree().quit()
+		"boss":
+			if f == 5:
+				var p2 := WorldSim.new_player("Anaru", "bow"); p2["level"] = 12
+				main._start(p2, {}); main.sim.set_pos(1, Vector2(0, 108)); main.cam_yaw = 2.8; main.cam_pitch = 0.45; main.cam_dist = 16.0
+			if f == 15:
+				for m in main.sim.mobs.values():
+					if m["kind"] == "tuskara": main.send({"c": "attack", "id": m["id"]})
+			if f == 200: snap("boss")
+			if f == 202: get_tree().quit()
