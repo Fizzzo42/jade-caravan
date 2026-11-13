@@ -464,7 +464,7 @@ func _w_bot(b: VBoxContainer, p: Dictionary) -> void:
 	var hc := UiKit.hbox(); hunt.add_child(hc)
 	hc.add_child(UiKit.label("Centre: (%.0f, %.0f)   %s" % [c.x, c.y, _zone_name(c)], 16))
 	hc.add_child(UiKit.button("Set to my position", func(): var pp := sim.pos_of(pid); S["center"] = [pp.x, pp.y]; main.bot_changed(), 14))
-	for z in [["Hopper meadow", Vector2(-14, 44)], ["Fox reeds", Vector2(-26, 66)], ["Kite rocks", Vector2(24, 64)], ["Boar flats", Vector2(0, 86)], ["Skink dunes", Vector2(-30, 104)]]:
+	for z in [["Tusker meadow", Vector2(-14, 44)], ["Fox reeds", Vector2(-26, 66)], ["Kite rocks", Vector2(24, 64)], ["Boar flats", Vector2(0, 86)], ["Skink dunes", Vector2(-30, 104)]]:
 		hc.add_child(UiKit.button(z[0], func(): S["center"] = [z[1].x, z[1].y]; main.bot_changed(), 13))
 	_slider(hunt, "Hunt radius (m)", S, "radius", 6, 45, 1)
 	_option(hunt, "Target priority", S, "priority", HuntBot.PRIORITIES, HuntBot.PRIORITY_LABEL)

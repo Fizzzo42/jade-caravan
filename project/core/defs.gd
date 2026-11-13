@@ -76,7 +76,7 @@ const SKILLS := {
 
 # Creatures of Reedwind Plain (original). zone: centre + radius in world x/z. aggro radius 0 = passive.
 const MOBS := {
-	"hopper": {"name": "Sand Hopper", "level": 1, "hp": 70, "atk": 9, "def": 4, "mdef": 4, "xp": 14, "gold": [3, 9], "speed": 3.2, "aggro": 0.0, "range": 1.6, "aspd": 1.8, "model": "mob_hopper", "scale": 1.0},
+	"hopper": {"name": "Dune Tusker", "level": 1, "hp": 70, "atk": 9, "def": 4, "mdef": 4, "xp": 14, "gold": [3, 9], "speed": 3.2, "aggro": 0.0, "range": 1.6, "aspd": 1.8, "model": "mob_hopper", "scale": 1.0},
 	"fox": {"name": "Reedtail Fox", "level": 3, "hp": 150, "atk": 18, "def": 9, "mdef": 7, "xp": 34, "gold": [6, 16], "speed": 4.2, "aggro": 7.0, "range": 1.8, "aspd": 1.6, "model": "mob_fox", "scale": 1.0},
 	"vulture": {"name": "Dust Kite", "level": 4, "hp": 170, "atk": 22, "def": 8, "mdef": 12, "xp": 42, "gold": [8, 18], "speed": 4.6, "aggro": 0.0, "range": 1.8, "aspd": 1.5, "model": "mob_vulture", "scale": 1.0},
 	"boar": {"name": "Ashback Boar", "level": 5, "hp": 320, "atk": 30, "def": 16, "mdef": 10, "xp": 66, "gold": [12, 26], "speed": 3.8, "aggro": 8.0, "range": 2.2, "aspd": 2.0, "model": "mob_boar", "scale": 1.0},
@@ -185,7 +185,7 @@ const NPCS := {
 }
 # Hunting contracts (original). giver = NPC id; kill = creature kind; reward gold/xp/item.
 const QUESTS := {
-	"q_hoppers": {"name": "Hoppers in the Grain", "giver": "guard", "kill": "hopper", "n": 10, "lvl": 1, "xp": 220, "gold": 80, "item": "hp_s", "item_n": 15, "text": "Sand hoppers are digging under the caravan sheds. Thin them out - ten should do."},
+	"q_hoppers": {"name": "Tuskers in the Grain", "giver": "guard", "kill": "hopper", "n": 10, "lvl": 1, "xp": 220, "gold": 80, "item": "hp_s", "item_n": 15, "text": "Dune tuskers are rooting under the caravan sheds and goring the grain sacks. Thin them out - ten should do."},
 	"q_kites": {"name": "Eyes in the Sky", "giver": "guard", "kill": "vulture", "n": 8, "lvl": 3, "xp": 420, "gold": 140, "item": "mp_s", "item_n": 15, "text": "Dust kites dive at our lookouts. Bring down eight of them by the eastern rocks."},
 	"q_foxes": {"name": "Reed Thieves", "giver": "herbal", "kill": "fox", "n": 10, "lvl": 3, "xp": 520, "gold": 160, "item": "ring_1", "item_n": 1, "text": "Reedtail foxes keep raiding my herb baskets. Ten fewer foxes and I'll part with a ring I found."},
 	"q_boars": {"name": "Ashback Stampede", "giver": "smith", "kill": "boar", "n": 12, "lvl": 5, "xp": 1100, "gold": 300, "item": "jade_shard", "item_n": 4, "text": "Ashback boars trampled the charcoal pits. Twelve of them, and I'll pay you in forge jade."},
@@ -197,7 +197,7 @@ const QUESTS := {
 const ENHANCE_MAX := 9
 const TALK := {
 	"smith": "Steel remembers the hand that forges it. Bring me Forge Jade Shards and gold and I can enhance your gear - though the higher it climbs, the likelier the jade cracks.",
-	"guard": "The plain beyond the gate is quiet near the walls - hoppers and kites. Past the reeds the foxes hunt in packs, the boars charge anything that moves, and in the south dunes the skinks bask. Something huge and burning sleeps in the old ember pit to the south, and hunters swear a pale fox walks in the western mist. East, past the dunes, glass-backed scorpions and ridgehorn rams roam. I'd stay clear until you're seasoned.",
+	"guard": "The plain beyond the gate is quiet near the walls - tuskers and kites. Past the reeds the foxes hunt in packs, the boars charge anything that moves, and in the south dunes the skinks bask. Something huge and burning sleeps in the old ember pit to the south, and hunters swear a pale fox walks in the western mist. East, past the dunes, glass-backed scorpions and ridgehorn rams roam. I'd stay clear until you're seasoned.",
 	"sage": "This waystone links Lanmen to the caravan roads. The eastern routes are still closed, but for 20 gold I can send you to the edge of the reeds.",
 }
 

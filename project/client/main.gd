@@ -116,6 +116,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		if playing: save_game()
 
+func views_hidden_player() -> bool:   # test helper: hide own avatar for creature line-ups
+	if actors and actors.views.has(pid): actors.views[pid]["node"].scale = Vector3.ONE * 0.001
+	return true
+
 func save_game() -> void:
 	if sim and sim.players.has(pid): SaveGame.write(sim.players[pid], bot.s, opts)
 

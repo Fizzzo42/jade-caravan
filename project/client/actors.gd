@@ -95,11 +95,35 @@ func _make_mob(m: Dictionary) -> Dictionary:
 	var md: Dictionary = Defs.MOBS[m["kind"]]
 	var n := Node3D.new(); add_child(n)
 	var model: Node3D = world.model(md["model"]); n.add_child(model)
-	var hgt: float = {"hopper": 1.1, "fox": 1.3, "vulture": 1.9, "boar": 1.7, "skink": 1.0, "tuskara": 3.2, "greywhisker": 1.4, "scorpion": 1.7, "ram": 1.6}.get(m["kind"], 1.5)
+	var hgt: float = {"hopper": 1.2, "fox": 1.3, "vulture": 1.9, "boar": 2.1, "skink": 1.0, "tuskara": 4.2, "greywhisker": 1.7, "scorpion": 1.7, "ram": 1.6}.get(m["kind"], 1.5)
 	var lb := _label("%s  Lv %d" % [md["name"], m["level"]], Color.WHITE, hgt + 0.55, 40 if not md.get("unique", false) else 54); n.add_child(lb)
 	var bars := _bar(n, hgt + 0.3)
-	_pick_body(n, 2, 1.6 if m["kind"] == "tuskara" else 0.8, hgt, m["id"])
-	return {"node": n, "model": model, "label": lb, "bar_bg": bars[0], "bar": bars[1], "kind": "mob", "t": randf() * 10.0, "atk": 0.0, "hgt": hgt, "dead_t": 0.0}
+	_pick_body(n, 2, 2.2 if m["kind"] == "tuskara" else 0.8, hgt, m["id"])
+	var parts := {}
+	for c in model.find_children("*", "Node3D", true, false):
+		var nm := String(c.name)
+		if nm.begins_with("leg_") or nm in ["head", "tail", "wing_l", "wing_r", "body"]: parts[nm] = c
+	return {"node": n, "model": model, "label": lb, "bar_bg": bars[0], "bar": bars[1], "kind": "mob", "t": randf() * 10.0, "atk": 0.0, "hgt": hgt, "dead_t": 0.0, "parts": parts, "amp": 0.0}
+
+## Procedural rig: models export joints as separate meshes (legs/head/tail/wings) pivoted at the joint.
+const LEG_PHASE := {"leg_fl": 0.0, "leg_br": 0.0, "leg_fr": PI, "leg_bl": PI}
+func _animate(v: Dictionary, m: Dictionary, dt: float) -> void:
+	var P: Dictionary = v["parts"]
+	if P.is_empty(): return
+	var mv: bool = m["moving"] and m["alive"]
+	v["amp"] = lerpf(float(v["amp"]), 1.0 if mv else 0.0, minf(1.0, dt * 8.0))
+	var a: float = v["amp"]; var t: float = v["t"]; var atk := sin(float(v["atk"]) * PI)
+	for k in LEG_PHASE:
+		if P.has(k): (P[k] as Node3D).rotation.x = sin(t + LEG_PHASE[k]) * 0.6 * a
+	if P.has("head"):
+		var h: Node3D = P["head"]
+		h.rotation.x = sin(t * 2.0) * 0.06 * a + sin(t * 0.9) * 0.05 * (1.0 - a) - atk * 0.45
+		h.rotation.y = sin(t * 0.37) * 0.3 * (1.0 - a)
+	if P.has("tail"): (P["tail"] as Node3D).rotation.y = sin(t * (1.6 if mv else 1.1)) * 0.45
+	if P.has("body"): (P["body"] as Node3D).scale = Vector3(1.0, 1.0 + 0.025 * sin(t * 1.3), 1.0)
+	if P.has("wing_l"):
+		var f := sin(t * (0.9 if mv else 1.6)) * 0.45
+		(P["wing_l"] as Node3D).rotation.z = f; (P["wing_r"] as Node3D).rotation.z = -f
 
 func level_color(ml: int, pl: int) -> Color:
 	var d := ml - pl
@@ -146,8 +170,8 @@ func sync(dt: float, pid: int) -> void:
 		var model: Node3D = v["model"]
 		v["t"] += dt * (10.0 if m["moving"] else 1.5)
 		if m["kind"] == "vulture": model.position.y = 1.2 + sin(v["t"] * 0.4) * 0.3; model.rotation.z = sin(v["t"] * 0.3) * 0.15
-		elif m["kind"] == "hopper": model.position.y = abs(sin(v["t"] * 0.8)) * (0.35 if m["moving"] else 0.02)
-		else: model.position.y = abs(sin(v["t"])) * (0.07 if m["moving"] else 0.0)
+		else: model.position.y = abs(sin(v["t"])) * (0.05 if m["moving"] else 0.0)
+		_animate(v, m, dt)
 		v["atk"] = maxf(0.0, v["atk"] - dt * 3.0)
 		model.position.z = -sin(v["atk"] * PI) * 0.45
 		if not m["alive"]:
