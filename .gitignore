@@ -1,0 +1,13 @@
+*.blend1
+project/.godot/
+project/addons/gdai-mcp-plugin-godot/
+addons/gdai-mcp-plugin-godot/
+build/
+deploy/b64/
+deploy/public/
+deploy/*.json
+deploy/step1.js
+deploy/deploy.js
+deploy/.wrangler/
+*.import.tmp
+__pycache__/
