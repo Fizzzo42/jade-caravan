@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-uniform vec3 sand : source_color = vec3(0.74, 0.6, 0.4);
+uniform vec3 sand : source_color = vec3(0.68, 0.55, 0.37);
 uniform vec3 grass : source_color = vec3(0.46, 0.53, 0.27);
 uniform vec3 dirt : source_color = vec3(0.56, 0.42, 0.28);
 uniform vec3 road : source_color = vec3(0.72, 0.60, 0.44);

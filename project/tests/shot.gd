@@ -28,7 +28,7 @@ func _process(_dt: float) -> void:
 			if f == 8: main.cam_yaw = 0.3; main.cam_pitch = 0.55; main.cam_dist = 34.0; main.sim.set_pos(1, Vector2(0, 22))
 			if f == 60: snap("town_overview")
 			if f == 62: main.sim.set_pos(1, Vector2(-6, 11)); main.cam_yaw = -0.6; main.cam_pitch = 0.4; main.cam_dist = 12.0
-			if f == 100: main._open_npc("smith"); 
+			if f == 100: main.sim.set_pos(1, Vector2(-8, 18)); main._open_npc("herbal")
 			if f == 130: snap("shop")
 			if f == 132: get_tree().quit()
 		"combat":
@@ -59,10 +59,13 @@ func _process(_dt: float) -> void:
 			if f == 932: get_tree().quit()
 		"boss":
 			if f == 5:
-				var p2 := WorldSim.new_player("Anaru", "bow"); p2["level"] = 12
-				main._start(p2, {}); main.sim.set_pos(1, Vector2(0, 108)); main.cam_yaw = 2.8; main.cam_pitch = 0.45; main.cam_dist = 16.0
+				var p2 := WorldSim.new_player("Anaru", "bow")
+				main._start(p2, {}); p2["level"] = 14; p2["str"] = 60
+				var s2: WorldSim = main.sim
+				p2["equip"]["weapon"] = s2._item("bow_4", 3); for k in ["head", "chest", "legs", "feet"]: p2["equip"][k] = s2._item(k + "_4", 2)
+				p2["hp"] = 5000; s2.set_pos(1, Vector2(-6, 108)); main.cam_yaw = 2.6; main.cam_pitch = 0.45; main.cam_dist = 15.0
 			if f == 15:
 				for m in main.sim.mobs.values():
 					if m["kind"] == "tuskara": main.send({"c": "attack", "id": m["id"]})
-			if f == 200: snap("boss")
+			if f == 150: snap("boss")
 			if f == 202: get_tree().quit()

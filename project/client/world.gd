@@ -111,10 +111,10 @@ func environment(parent: Node) -> DirectionalLight3D:
 	psm.ground_horizon_color = Color(0.75, 0.66, 0.52); psm.ground_bottom_color = Color(0.45, 0.38, 0.3)
 	psm.sun_angle_max = 20.0
 	sky.sky_material = psm; env.sky = sky; env.background_mode = Environment.BG_SKY
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_energy = 0.45; env.tonemap_exposure = 0.8
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_energy = 0.55; env.tonemap_exposure = 0.95
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true; env.fog_light_color = Color(0.85, 0.77, 0.64); env.fog_density = 0.0022; env.fog_sky_affect = 0.3
-	env.glow_enabled = true; env.glow_intensity = 0.6; env.glow_bloom = 0.05
+	env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.2
 	we.environment = env; parent.add_child(we)
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-48, 35, 0)
 	sun.light_color = Color(1.0, 0.93, 0.8); sun.light_energy = 1.0; sun.shadow_enabled = true

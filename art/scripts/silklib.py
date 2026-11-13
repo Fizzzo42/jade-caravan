@@ -8,6 +8,8 @@ def clear():
 def mat(name, col, rough=0.8, metal=0.0, emit=None, es=2.0):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    col = tuple(c ** 2.2 for c in col)   # palette is authored in sRGB; Blender/glTF base colour is linear
+    if emit: emit = tuple(c ** 2.2 for c in emit)
     b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
     if emit:

@@ -79,7 +79,7 @@ def willow():
         a = k * 0.628; cyl(0.25, 2.2, (math.cos(a) * 1.8, math.sin(a) * 1.8, 2.6), LEAF, 5, 0.05)
     R["willow"] = export("willow")
 def rock():
-    clear(); sph(1.0, (0, 0, 0.4), STONE, (1.3, 1.0, 0.7), 7, 5, smooth=False); sph(0.5, (0.9, 0.4, 0.2), STONE, (1, 1, 0.8), 6, 4, smooth=False)
+    RK = mat("rock", (0.52, 0.45, 0.38)); clear(); sph(1.0, (0, 0, 0.4), RK, (1.3, 1.0, 0.7), 7, 5, smooth=False); sph(0.5, (0.9, 0.4, 0.2), RK, (1, 1, 0.8), 6, 4, smooth=False)
     R["rock"] = export("rock")
 def props():
     clear()
@@ -102,6 +102,7 @@ def well():
     for x in (-1, 1): cyl(0.08, 2.0, (x, 0, 1.4), WOOD, 6)
     roof(2.4, 1.4, 0.7, (0, 0, 2.4), TILE, 0.3)
     R["well"] = export("well")
+RUN = globals().get("RUN_ONLY")
 for f in [wall, tower, gatehouse, lambda: hall("hall"), lambda: hall("hall_red", 7, 5, TILE_R, mat("plaster2", (0.78, 0.66, 0.5))),
           lambda: hall("shop", 5, 4, TILE, PLASTER), pagoda, lambda: stall("stall_b", CLOTH_B), lambda: stall("stall_r", CLOTH_R),
           lambda: stall("stall_g", CLOTH_G), lantern, poplar, willow, rock, props, cart, stele, well]:
