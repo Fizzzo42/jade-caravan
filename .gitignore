@@ -11,3 +11,22 @@ deploy/deploy.js
 deploy/.wrangler/
 *.import.tmp
 __pycache__/
+
+# secrets, temp and local files
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*SECRET*.txt
+.deploy/
+deploy/tmp/
+deploy/session.json
+test/zz_*.ts
+uploads/*.dem
+*.dem
+addons/gdai-mcp-plugin*
+**/gdai-mcp-plugin*
+*.pem
+.wrangler/
+*.log

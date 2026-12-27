@@ -1,7 +1,7 @@
 # Builds manifest (hash = sha256(base64+ext)[:32], salted per deploy so content types are re-uploaded), b64 payloads, step1.js
 import hashlib,base64,os,json,sys
 SALT=sys.argv[1] if len(sys.argv)>1 else ''
-root='/workspace/silk-road-mmo/deploy/public'; man={}; files={}; types={}
+root='public'; man={}; files={}; types={}
 MIME={'html':'text/html','js':'application/javascript','png':'image/png','pck':'application/octet-stream','br':'application/octet-stream','gz':'application/octet-stream','svg':'image/svg+xml','ogg':'audio/ogg'}
 os.makedirs('b64',exist_ok=True)
 for f in sorted(os.path.relpath(os.path.join(dp,n),root) for dp,_,ns in os.walk(root) for n in ns):
