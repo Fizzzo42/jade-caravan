@@ -30,3 +30,5 @@ addons/gdai-mcp-plugin*
 *.pem
 .wrangler/
 *.log
+# test tooling
+node_modules/
